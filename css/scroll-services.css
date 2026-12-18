@@ -1,0 +1,796 @@
+/* ==========================================================================
+   AGS Fin Corp — scroll-services.css
+   Scroll-driven financial solutions presentation (homepage).
+   Static by default: every service is readable with no JS, on mobile and
+   under prefers-reduced-motion. The pinned cinematic stage is layered on
+   by scroll-services.js (adds .is-enhanced + GSAP inline states).
+   ========================================================================== */
+
+.scroll-services {
+  --ss-bg: #06110c;
+  --ss-deep: #123d26;
+  --ss-emerald: #1c5c3b;
+  --ss-gold: #d4af37;
+  --ss-champagne: #e5c98b;
+  --ss-ivory: #f8f6f0;
+
+  position: relative;
+  overflow: hidden;
+  background: var(--ss-bg);
+  color: var(--ss-ivory);
+  isolation: isolate;
+}
+
+.scroll-services :focus-visible {
+  outline-color: var(--ss-champagne);
+}
+
+/* Ambient lighting layers (crossfaded by GSAP; first shown statically) */
+.ss-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ss-ambient__layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ss-ambient__layer[data-ambient="0"] {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 55% 60% at 78% 42%, rgba(28, 92, 59, 0.5), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 18% 12%, rgba(212, 175, 55, 0.1), transparent 70%),
+    linear-gradient(180deg, #08170f 0%, var(--ss-bg) 55%, #050d09 100%);
+}
+
+.ss-ambient__layer[data-ambient="1"] {
+  background:
+    radial-gradient(ellipse 55% 62% at 80% 40%, rgba(18, 61, 38, 0.85), transparent 72%),
+    radial-gradient(ellipse 42% 40% at 75% 18%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(ellipse 46% 50% at 82% 82%, rgba(23, 52, 84, 0.4), transparent 72%),
+    linear-gradient(180deg, #071410 0%, var(--ss-bg) 60%, #050d09 100%);
+}
+
+.ss-ambient__layer[data-ambient="2"] {
+  background:
+    radial-gradient(ellipse 52% 58% at 76% 44%, rgba(28, 92, 59, 0.42), transparent 70%),
+    radial-gradient(ellipse 48% 46% at 72% 36%, rgba(229, 201, 139, 0.16), transparent 68%),
+    linear-gradient(180deg, #0a1710 0%, var(--ss-bg) 58%, #050d09 100%);
+}
+
+.ss-ambient__layer[data-ambient="3"] {
+  background:
+    radial-gradient(ellipse 56% 60% at 78% 42%, rgba(18, 61, 38, 0.8), transparent 72%),
+    radial-gradient(ellipse 34% 34% at 74% 40%, rgba(212, 175, 55, 0.18), transparent 70%),
+    linear-gradient(180deg, #06120f 0%, var(--ss-bg) 60%, #050d09 100%);
+}
+
+/* Stage ------------------------------------------------------------------ */
+
+.ss-stage {
+  position: relative;
+  z-index: 1;
+}
+
+/* Introduction */
+.ss-intro {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(4.5rem, 9vw, 7.5rem) var(--gutter) clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.ss-intro .eyebrow {
+  color: var(--ss-champagne);
+  justify-content: center;
+}
+
+.ss-intro h2 {
+  margin-top: 1.1rem;
+  color: var(--ss-ivory);
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+}
+
+.ss-intro p {
+  margin: 1.15rem auto 0;
+  max-width: 52ch;
+  color: rgba(248, 246, 240, 0.68);
+  font-size: clamp(1rem, 1.3vw, 1.13rem);
+  line-height: 1.72;
+}
+
+/* Scroll cue */
+.ss-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 2.4rem;
+  color: rgba(229, 201, 139, 0.85);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.ss-cue__track {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: rgba(229, 201, 139, 0.22);
+}
+
+.ss-cue__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--ss-champagne);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ss-cue__dot {
+    animation: ss-cue-drop 2.2s var(--ease) infinite;
+  }
+}
+
+@keyframes ss-cue-drop {
+  0% { transform: translateY(-16px); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(46px); opacity: 0; }
+}
+
+/* Service panels (static stacking) --------------------------------------- */
+
+.ss-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 5vw, 3.5rem);
+  align-items: center;
+  padding: clamp(3.5rem, 7vw, 6rem) var(--gutter);
+  max-width: calc(var(--container) + (var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.ss-panel + .ss-panel {
+  border-top: 1px solid rgba(248, 246, 240, 0.07);
+}
+
+.ss-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.ss-meta__num {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ss-champagne);
+}
+
+.ss-meta__num span {
+  color: rgba(248, 246, 240, 0.45);
+  font-size: 0.8em;
+}
+
+.ss-meta__line {
+  flex: 1;
+  max-width: 56px;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.55);
+  align-self: center;
+}
+
+.ss-cat {
+  margin-top: 1.35rem;
+  color: var(--ss-gold);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.19em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.ss-headline {
+  margin-top: 0.9rem;
+  color: var(--ss-ivory);
+  font-family: var(--font-serif);
+  font-size: clamp(1.95rem, 3.4vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ss-desc {
+  margin-top: 1.1rem;
+  max-width: 46ch;
+  color: rgba(248, 246, 240, 0.68);
+  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  line-height: 1.75;
+}
+
+.ss-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 2.1rem;
+}
+
+.ss-ctas .btn--gold {
+  border-color: var(--ss-gold);
+  background: var(--ss-gold);
+  color: #06110c;
+}
+
+.ss-ctas .btn--gold:hover {
+  border-color: var(--ss-champagne);
+  background: var(--ss-champagne);
+}
+
+/* Visuals — shared */
+.ss-panel__visual {
+  position: relative;
+  min-width: 0;
+  will-change: opacity, transform;
+}
+
+.ss-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 62%, transparent 99%);
+  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 62%, transparent 99%);
+}
+
+.ss-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.ss-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(200deg, rgba(6, 17, 12, 0.05) 40%, rgba(6, 17, 12, 0.45) 100%),
+    linear-gradient(90deg, rgba(6, 17, 12, 0.2), transparent 45%);
+  pointer-events: none;
+}
+
+/* 01 — Mutual Funds dashboard composition */
+.ss-visual--mf {
+  min-height: 340px;
+}
+
+.ss-dash {
+  position: relative;
+  width: min(560px, 92%);
+  padding: 1.35rem 1.5rem 1.2rem;
+  border: 1px solid rgba(229, 201, 139, 0.22);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(18, 61, 38, 0.92), rgba(8, 24, 16, 0.96));
+  box-shadow: 0 40px 80px -32px rgba(0, 0, 0, 0.75);
+}
+
+.ss-dash__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.ss-dash__dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.ss-dash__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(248, 246, 240, 0.28);
+}
+
+.ss-dash__dots i:last-child {
+  background: var(--ss-gold);
+}
+
+.ss-dash__title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 240, 0.85);
+}
+
+.ss-dash__tag {
+  margin-left: auto;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ss-champagne);
+}
+
+.ss-chart {
+  width: 100%;
+  height: auto;
+  margin-top: 1.1rem;
+}
+
+.ss-chart__grid {
+  stroke: rgba(248, 246, 240, 0.09);
+  stroke-width: 1;
+}
+
+.ss-chart__area {
+  fill: rgba(212, 175, 55, 0.14);
+  stroke: none;
+}
+
+.ss-chart__line {
+  fill: none;
+  stroke: var(--ss-gold);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.ss-chart__tip {
+  fill: var(--ss-champagne);
+  stroke: var(--ss-bg);
+  stroke-width: 2;
+}
+
+.ss-alloc {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+}
+
+.ss-alloc__row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 240, 0.66);
+}
+
+.ss-alloc__bar {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(248, 246, 240, 0.1);
+  overflow: hidden;
+}
+
+.ss-alloc__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ss-emerald);
+  transform-origin: 0 50%;
+}
+
+.ss-alloc__fill--a { width: 56%; background: var(--ss-gold); }
+.ss-alloc__fill--b { width: 28%; background: #2e7d54; }
+.ss-alloc__fill--c { width: 11%; background: #b9d6c2; }
+.ss-alloc__fill--d { width: 5%; background: rgba(248, 246, 240, 0.5); }
+
+.ss-dash__note {
+  margin-top: 1rem;
+  font-size: 0.68rem;
+  color: rgba(248, 246, 240, 0.42);
+}
+
+.ss-phone {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -2.2rem;
+  width: 168px;
+  padding: 0.9rem 0.95rem 1.1rem;
+  border: 1px solid rgba(229, 201, 139, 0.3);
+  border-radius: 26px;
+  background: linear-gradient(165deg, #123d26, #081c11);
+  box-shadow: 0 34px 64px -24px rgba(0, 0, 0, 0.8);
+  will-change: transform, opacity;
+}
+
+.ss-phone__notch {
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 0.85rem;
+  border-radius: 3px;
+  background: rgba(248, 246, 240, 0.22);
+}
+
+.ss-phone__label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 240, 0.55);
+}
+
+.ss-phone__value {
+  margin-top: 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--ss-ivory);
+}
+
+.ss-phone__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.ss-phone__chips span {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid rgba(229, 201, 139, 0.35);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  color: var(--ss-champagne);
+}
+
+.ss-phone__chips span:first-child {
+  background: rgba(212, 175, 55, 0.16);
+}
+
+/* 02 — GIFT City */
+.ss-visual--gift .ss-photo {
+  aspect-ratio: 16 / 10;
+  max-width: 640px;
+  margin-left: auto;
+}
+
+.ss-connect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ss-connect path {
+  fill: none;
+  stroke: rgba(229, 201, 139, 0.75);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.ss-connect circle {
+  fill: var(--ss-champagne);
+}
+
+/* 03 — Insurance medallion composition */
+.ss-visual--insurance {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+}
+
+.ss-rings {
+  position: relative;
+  width: min(420px, 80%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.ss-rings::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 201, 139, 0.2), transparent 64%);
+}
+
+.ss-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  will-change: transform, opacity;
+}
+
+.ss-ring--1 { inset: 0; border-color: rgba(212, 175, 55, 0.22); }
+.ss-ring--2 { inset: 17%; border-color: rgba(229, 201, 139, 0.38); }
+.ss-ring--3 { inset: 34%; border-style: dashed; border-color: rgba(212, 175, 55, 0.5); }
+
+.ss-medallion {
+  position: relative;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ss-ivory);
+  box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.25), 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  display: grid;
+  place-items: center;
+}
+
+.ss-medallion img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+.ss-chip {
+  position: absolute;
+  z-index: 2;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(229, 201, 139, 0.35);
+  border-radius: 999px;
+  background: rgba(6, 17, 12, 0.82);
+  color: var(--ss-champagne);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.ss-chip--life { top: 6%; left: 2%; }
+.ss-chip--health { top: 38%; right: -4%; }
+.ss-chip--income { bottom: 4%; left: 8%; }
+
+/* 04 — NRI globe */
+.ss-visual--nri {
+  display: grid;
+  place-items: center;
+}
+
+.ss-globe {
+  width: min(560px, 100%);
+  height: auto;
+}
+
+.ss-globe__sphere {
+  fill: rgba(18, 61, 38, 0.28);
+  stroke: rgba(229, 201, 139, 0.5);
+  stroke-width: 1.4;
+}
+
+.ss-globe__wire {
+  fill: none;
+  stroke: rgba(229, 201, 139, 0.3);
+  stroke-width: 1;
+}
+
+.ss-globe__arc {
+  fill: none;
+  stroke: var(--ss-gold);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.ss-globe__node {
+  fill: var(--ss-champagne);
+}
+
+.ss-globe__india {
+  fill: var(--ss-gold);
+  stroke: #f8f6f0;
+  stroke-width: 1.6;
+}
+
+.ss-globe__halo {
+  fill: none;
+  stroke: rgba(212, 175, 55, 0.7);
+  stroke-width: 1.4;
+}
+
+.ss-globe text {
+  fill: rgba(248, 246, 240, 0.78);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Progress indicator (pinned desktop only) */
+.ss-progress {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  .scroll-services.is-enhanced .ss-progress {
+    display: block;
+    position: absolute;
+    z-index: 5;
+    left: clamp(1.25rem, 4vw, 2.5rem);
+    bottom: 1.6rem;
+    width: min(560px, 42vw);
+  }
+
+  .ss-progress__track {
+    height: 2px;
+    margin-bottom: 0;
+    border-radius: 2px;
+    background: rgba(248, 246, 240, 0.14);
+    overflow: hidden;
+  }
+
+  .ss-progress__fill {
+    display: block;
+    height: 100%;
+    background: var(--ss-gold);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
+  }
+
+  .ss-progress ol {
+    display: flex;
+    gap: clamp(0.9rem, 2vw, 1.6rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ss-progress button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    white-space: nowrap;
+    padding: 0.35rem 0.1rem;
+    border: 0;
+    background: none;
+    color: rgba(248, 246, 240, 0.45);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: color 350ms ease;
+  }
+
+  .ss-progress button span {
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+
+  .ss-progress button:hover,
+  .ss-progress button:focus-visible {
+    color: var(--ss-ivory);
+  }
+
+  .ss-progress button[aria-current="true"] {
+    color: var(--ss-champagne);
+  }
+}
+
+/* Pinned desktop stage ----------------------------------------------------- */
+
+@media (min-width: 961px) {
+  .scroll-services.is-enhanced .ss-stage {
+    height: 100svh;
+    min-height: 620px;
+  }
+
+  .scroll-services.is-enhanced .ss-intro {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: none;
+    padding: 5.5rem var(--gutter) 3rem;
+  }
+
+  .scroll-services.is-enhanced .ss-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    grid-template-columns: 2fr 3fr;
+    gap: clamp(2rem, 4vw, 4rem);
+    max-width: none;
+    margin: 0;
+    padding: 5.5rem clamp(1.25rem, 4vw, 3.5rem) 5.5rem;
+    border-top: 0;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .scroll-services.is-enhanced .ss-panel__copy {
+    max-width: 520px;
+  }
+
+  .scroll-services.is-enhanced .ss-headline {
+    font-size: clamp(2.3rem, 3.6vw, 3.5rem);
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1180px) {
+  .ss-phone {
+    width: 148px;
+    right: 0;
+  }
+
+  .ss-chip--health { right: 0; }
+}
+
+/* Mobile: stacked, generous rhythm, no pinning ------------------------------ */
+
+@media (max-width: 960px) {
+  .ss-panel {
+    padding-inline: var(--gutter);
+  }
+
+  .ss-visual--mf {
+    min-height: 300px;
+    margin-bottom: 1.6rem;
+  }
+
+  .ss-phone {
+    right: 0.25rem;
+    bottom: -1.4rem;
+  }
+
+  .ss-visual--gift .ss-photo {
+    margin-inline: auto;
+  }
+
+  /* Phone visual sits below copy; keep medallion chips inside the canvas */
+  .ss-chip--health { right: 0; }
+  .ss-chip--life { left: 0; }
+}
+
+/* Reduced motion / print: clean static presentation ------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-panel,
+  .scroll-services.is-enhanced .ss-panel {
+    position: relative;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .scroll-services.is-enhanced .ss-stage {
+    height: auto;
+    min-height: 0;
+  }
+
+  .scroll-services.is-enhanced .ss-intro {
+    position: relative;
+    inset: auto;
+  }
+
+  .ss-progress { display: none !important; }
+  .ss-cue { display: none; }
+}
+
+@media print {
+  .scroll-services {
+    background: #fff;
+    color: #000;
+  }
+
+  .ss-panel {
+    position: relative;
+    visibility: visible;
+    opacity: 1;
+    break-inside: avoid;
+  }
+
+  .ss-progress,
+  .ss-cue { display: none !important; }
+}

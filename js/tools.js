@@ -124,6 +124,10 @@
     "loan-amount": function (v) { return compactINR(v); },
     "loan-rate": function (v) { return percentLabel(v); },
     "loan-years": function (v) { return pluralYears(v); },
+    "swp-corpus": function (v) { return compactINR(v); },
+    "swp-monthly": function (v) { return formatINR(v); },
+    "swp-years": function (v) { return pluralYears(v); },
+    "swp-rate": function (v) { return percentLabel(v); },
     "plan-horizon": function (v) { return pluralYears(v); },
     "plan-target": function (v) { return compactINR(v); },
     "plan-capacity": function (v) { return formatINR(v); }
@@ -505,7 +509,73 @@
   };
 
   /* ==================================================================
-     4. Tabs
+     4. SWP withdrawal
+     ================================================================== */
+
+  var calcSwp = function (corpus, monthly, years, annualRate) {
+    var rate = annualRate / 100 / 12;
+    var months = years * 12;
+    var growth = Math.pow(1 + rate, months);
+
+    var remaining =
+      corpus * growth -
+      (rate > 0 ? monthly * ((growth - 1) / rate) * (1 + rate) : monthly * months);
+    remaining = Math.max(0, remaining);
+
+    /* Months until the corpus runs out (withdrawals at month start). */
+    var firstInterest = corpus * rate * (1 + rate);
+    var depletionMonths;
+    if (monthly <= firstInterest) {
+      depletionMonths = Infinity;
+    } else if (rate > 0) {
+      depletionMonths =
+        Math.log(monthly / (monthly - firstInterest)) / Math.log(1 + rate);
+    } else {
+      depletionMonths = corpus / monthly;
+    }
+
+    return {
+      remaining: remaining,
+      withdrawn: monthly * Math.min(months, depletionMonths),
+      lastsYears: depletionMonths / 12
+    };
+  };
+
+  var updateSwp = function () {
+    var years = num("swp-years");
+    var result = calcSwp(
+      num("swp-corpus"),
+      num("swp-monthly"),
+      years,
+      num("swp-rate")
+    );
+
+    tweenText(el("swp-corpus-left"), result.remaining, formatINR);
+    tweenText(el("swp-withdrawn"), result.withdrawn, formatINR);
+
+    var lasts = el("swp-lasts");
+    if (lasts) {
+      lasts.textContent =
+        result.lastsYears > 99
+          ? "30+ years"
+          : pluralYears(Math.max(1, Math.floor(result.lastsYears)));
+    }
+
+    var horizon = el("swp-horizon");
+    if (horizon) horizon.textContent = pluralYears(years);
+
+    announce(
+      "swp",
+      "Estimated corpus left " +
+        formatINR(result.remaining) +
+        " after " +
+        pluralYears(years) +
+        " of withdrawals."
+    );
+  };
+
+  /* ==================================================================
+     5. Tabs
      ================================================================== */
 
   var tabs = Array.prototype.slice.call(
@@ -515,7 +585,8 @@
   var panelUpdaters = {
     sip: updateSip,
     retire: updateRetire,
-    loan: updateLoan
+    loan: updateLoan,
+    swp: updateSwp
   };
 
   var selectTab = function (tab, moveFocus) {
@@ -560,8 +631,41 @@
     });
   });
 
+  /* Open the calculator named in the URL (?tab=swp or #panel-swp),
+     e.g. from the "More" menu dropdown. */
+  var tabFromUrl = (function () {
+    var wanted = null;
+    try {
+      wanted = new URLSearchParams(window.location.search).get("tab");
+    } catch (error) {
+      /* Older browsers: fall through to the hash check below. */
+    }
+    if (!wanted) {
+      var hash = window.location.hash.replace("#", "");
+      var hashMap = {
+        "panel-sip": "sip",
+        "panel-swp": "swp",
+        "panel-retire": "retire",
+        "panel-loan": "loan",
+        sip: "sip",
+        swp: "swp",
+        retire: "retire",
+        loan: "loan"
+      };
+      wanted = hashMap[hash] || null;
+    }
+    return wanted;
+  })();
+
+  if (tabFromUrl) {
+    var urlTab = tabs.filter(function (candidate) {
+      return candidate.getAttribute("data-tab") === tabFromUrl;
+    })[0];
+    if (urlTab) selectTab(urlTab, false);
+  }
+
   /* ==================================================================
-     5. Plan studio
+     6. Plan studio
      ================================================================== */
 
   var STORAGE_KEY = "ags-plan-v1";
@@ -1012,10 +1116,11 @@
     bindToolInputs();
     bindPlan();
 
-    /* Compute all three panels up front so switched tabs are never empty. */
+    /* Compute all panels up front so switched tabs are never empty. */
     updateSip();
     updateRetire();
     updateLoan();
+    updateSwp();
 
     /* Draw the growth curve when the stage first scrolls into view. */
     if (hasObserver && curveLine) {

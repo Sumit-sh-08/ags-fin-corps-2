@@ -25,10 +25,10 @@ ErrorDocument 404 /404.html
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Strict-Transport-Security "max-age=31536000"
 
-  # Inline JSON-LD requires 'unsafe-inline'. All scripts and styles are
-  # otherwise first-party only. If you remove the JSON-LD blocks, you can
-  # tighten script-src to 'self'.
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com https://consent.google.com; form-action 'self' mailto:; upgrade-insecure-requests"
+  # Inline JSON-LD and GSAP's programmatic styles require 'unsafe-inline'.
+  # All scripts and styles are otherwise first-party only. If you remove the
+  # JSON-LD blocks and GSAP, tighten `script-src`/`style-src` to `'self'`.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com https://consent.google.com; form-action 'self' mailto:; upgrade-insecure-requests"
 </IfModule>
 
 # --------------------------------------------------------------------------

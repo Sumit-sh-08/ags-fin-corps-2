@@ -128,9 +128,17 @@
         <ul class="nav__list">
           <li><a class="nav__link" href="index.html">Home</a></li>
           <li><a class="nav__link" href="services.html">Services</a></li>
-          <li><a class="nav__link" href="tools.html" aria-current="page">Tools</a></li>
           <li><a class="nav__link" href="about.html">About</a></li>
           <li><a class="nav__link" href="contact.html">Contact</a></li>
+          <li class="nav__item--has-dropdown">
+            <a class="nav__link" href="tools.html" aria-haspopup="true" aria-current="page">More <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+            <ul class="nav__dropdown" aria-label="Calculators">
+              <li><a href="sip-calculator.html#calculators">SIP Calculator</a></li>
+              <li><a href="swp-calculator.html#calculators">SWP Calculator</a></li>
+              <li><a href="retirement-calculator.html#calculators">Retirement Calculator</a></li>
+              <li><a href="home-loan-emi-calculator.html#calculators">Home Loan EMI Calculator</a></li>
+            </ul>
+          </li>
         </ul>
       </nav>
 
@@ -167,9 +175,16 @@
         <ul class="mobile-menu__list">
           <li><a class="mobile-menu__link" href="index.html">Home <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
           <li><a class="mobile-menu__link" href="services.html">Services <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
-          <li><a class="mobile-menu__link" href="tools.html" aria-current="page">Tools <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
           <li><a class="mobile-menu__link" href="about.html">About <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
           <li><a class="mobile-menu__link" href="contact.html">Contact <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+          <li><a class="mobile-menu__link" href="tools.html" aria-current="page">More <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <ul class="mobile-menu__sub" aria-label="Calculators">
+              <li><a href="sip-calculator.html#calculators">SIP Calculator</a></li>
+              <li><a href="swp-calculator.html#calculators">SWP Calculator</a></li>
+              <li><a href="retirement-calculator.html#calculators">Retirement Calculator</a></li>
+              <li><a href="home-loan-emi-calculator.html#calculators">Home Loan EMI Calculator</a></li>
+            </ul>
+          </li>
         </ul>
       </nav>
 
@@ -207,7 +222,7 @@
           <span class="eyebrow">Financial tools</span>
           <h1>Run the numbers <em>before</em> you commit.</h1>
           <p class="lead">
-            Three honest calculators and one personalised plan studio. Move a slider,
+            Four honest calculators and one personalised plan studio. Move a slider,
             see the effect instantly, and leave with a snapshot you can discuss with
             an advisor—no sign-up, no data leaving your browser.
           </p>
@@ -231,7 +246,7 @@
       <div class="container">
         <div class="section-head" data-reveal>
           <span class="eyebrow">Interactive calculators</span>
-          <h2 id="calc-title">Three tools. Instant answers.</h2>
+          <h2 id="calc-title">Four tools. Instant answers.</h2>
           <p class="lead">
             Estimates use standard formulas and the assumptions you set. They are
             illustrations—not promises—and your advisor will always model the
@@ -252,6 +267,10 @@
             <button class="tool-tab" type="button" role="tab" id="tab-loan" aria-controls="panel-loan" aria-selected="false" tabindex="-1" data-tab="loan">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
               Home loan
+            </button>
+            <button class="tool-tab" type="button" role="tab" id="tab-swp" aria-controls="panel-swp" aria-selected="false" tabindex="-1" data-tab="swp">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              SWP withdrawal
             </button>
           </div>
 
@@ -559,6 +578,76 @@
                 charges are not included. Loan approval rests with the lender.
               </p>
               <p class="visually-hidden" role="status" data-status="loan"></p>
+            </div>
+          </div>
+
+          <!-- SWP -->
+          <div class="tool-panel" role="tabpanel" id="panel-swp" aria-labelledby="tab-swp" tabindex="0" data-panel="swp" hidden>
+            <div class="tool-panel__inputs">
+              <h3 class="tool-panel__title">Your corpus</h3>
+
+              <div class="range-field">
+                <div class="range-field__head">
+                  <label for="swp-corpus">Total corpus</label>
+                  <output for="swp-corpus" id="swp-corpus-out">₹50 L</output>
+                </div>
+                <input type="range" id="swp-corpus" min="500000" max="50000000" step="500000" value="5000000" data-tool-input="swp">
+                <div class="range-field__scale"><span>₹5 L</span><span>₹5 Cr</span></div>
+              </div>
+
+              <div class="range-field">
+                <div class="range-field__head">
+                  <label for="swp-monthly">Monthly withdrawal</label>
+                  <output for="swp-monthly" id="swp-monthly-out">₹40,000</output>
+                </div>
+                <input type="range" id="swp-monthly" min="5000" max="500000" step="5000" value="40000" data-tool-input="swp">
+                <div class="range-field__scale"><span>₹5,000</span><span>₹5 L</span></div>
+              </div>
+
+              <div class="range-field">
+                <div class="range-field__head">
+                  <label for="swp-years">Duration</label>
+                  <output for="swp-years" id="swp-years-out">20 years</output>
+                </div>
+                <input type="range" id="swp-years" min="1" max="40" step="1" value="20" data-tool-input="swp">
+                <div class="range-field__scale"><span>1 year</span><span>40 years</span></div>
+              </div>
+
+              <div class="range-field">
+                <div class="range-field__head">
+                  <label for="swp-rate">Expected return</label>
+                  <output for="swp-rate" id="swp-rate-out">8% a year</output>
+                </div>
+                <input type="range" id="swp-rate" min="1" max="20" step="0.5" value="8" data-tool-input="swp">
+                <div class="range-field__scale"><span>1%</span><span>20%</span></div>
+              </div>
+            </div>
+
+            <div class="tool-panel__results">
+              <div class="result-hero">
+                <span class="result-hero__label">Estimated corpus left</span>
+                <p class="result-hero__value" id="swp-corpus-left">₹0</p>
+                <span class="result-hero__hint">after <span id="swp-horizon">20 years</span> of withdrawals</span>
+              </div>
+
+              <div class="mini-stats">
+                <div class="mini-stat">
+                  <span class="mini-stat__value" id="swp-withdrawn">₹0</span>
+                  <span class="mini-stat__label">Total withdrawn</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat__value mini-stat__value--gold" id="swp-lasts">—</span>
+                  <span class="mini-stat__label">Money lasts</span>
+                </div>
+              </div>
+
+              <p class="tool-note">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Withdrawals are assumed at the start of each month and returns are
+                monthly compounded. Markets move, so treat the lasting years as a
+                planning estimate, not a promise.
+              </p>
+              <p class="visually-hidden" role="status" data-status="swp"></p>
             </div>
           </div>
         </div>

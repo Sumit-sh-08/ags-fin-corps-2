@@ -1,0 +1,263 @@
+/* ==========================================================================
+   AGS Fin Corp — testimonials-scroll.css
+   Client-words wall (homepage, replacing the process + FAQ sections).
+   Static by default: heading + readable card grid with no JS, on mobile
+   and under prefers-reduced-motion. The pinned scroll-scrubbed zoom
+   (cards spread from the centre, then fly past as the wall scales up)
+   is layered on by testimonials-scroll.js (adds .is-enhanced).
+   ========================================================================== */
+
+.testi-wall {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 38%, rgba(198, 160, 71, 0.1), transparent 70%),
+    linear-gradient(180deg, var(--paper) 0%, var(--cream) 100%);
+}
+
+/* Centre heading ---------------------------------------------------------- */
+.tw-centre {
+  text-align: center;
+}
+
+.tw-centre h2 {
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+}
+
+/* Cards: static grid (no-JS / mobile / reduced motion) --------------------- */
+.tw-stage {
+  padding: clamp(4rem, 8vw, 6.5rem) var(--gutter);
+}
+
+.tw-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1.1rem;
+  max-width: calc(var(--container) + (var(--gutter) * 2));
+  margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+}
+
+.tw-card {
+  margin: 0;
+  padding: 1.15rem 1.25rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.tw-card__stars {
+  color: var(--gold);
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+
+.tw-card blockquote {
+  margin: 0.7rem 0 0;
+}
+
+.tw-card blockquote p {
+  margin: 0;
+  color: var(--muted-strong);
+  font-size: 0.93rem;
+  line-height: 1.62;
+}
+
+.tw-card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.tw-avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tw-av, var(--forest));
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.tw-who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.tw-who strong {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.tw-who small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+}
+
+/* End-of-scroll logo: only ever shown by the pinned desktop timeline ----- */
+.tw-logo {
+  display: none;
+}
+
+/* Pinned desktop stage: scattered wall around the centred heading -------- */
+@media (min-width: 961px) {
+  .testi-wall.is-enhanced .tw-stage {
+    height: 100svh;
+    min-height: 640px;
+    padding: 0;
+  }
+
+  .testi-wall.is-enhanced .tw-centre {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    width: min(480px, 42vw);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .testi-wall.is-enhanced .tw-wall {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    max-width: none;
+    margin: 0;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+
+  .testi-wall.is-enhanced .tw-card {
+    position: absolute;
+    margin: 0;
+  }
+
+  .testi-wall.is-enhanced .tw-card--1 { left: 2%; top: 11%; width: 300px; }
+  .testi-wall.is-enhanced .tw-card--2 { left: 24%; top: 11%; width: 245px; }
+  .testi-wall.is-enhanced .tw-card--3 { right: 2%; top: 12%; width: 260px; }
+  .testi-wall.is-enhanced .tw-card--4 { left: 1%; top: 50%; width: 280px; }
+  .testi-wall.is-enhanced .tw-card--5 { right: 1.5%; top: 42%; width: 290px; }
+  .testi-wall.is-enhanced .tw-card--6 { left: 2.5%; bottom: 1%; width: 240px; }
+  .testi-wall.is-enhanced .tw-card--7 { left: 55%; bottom: 2%; width: 330px; }
+  .testi-wall.is-enhanced .tw-card--8 { left: 45.5%; top: 11%; width: 240px; }
+  .testi-wall.is-enhanced .tw-card--9 { left: 21%; bottom: 1%; width: 240px; }
+  .testi-wall.is-enhanced .tw-card--10 { right: -1%; bottom: -1%; width: 245px; }
+  .testi-wall.is-enhanced .tw-card--11 { left: 39.5%; bottom: 1%; width: 230px; }
+  .testi-wall.is-enhanced .tw-card--12 { left: 63.5%; top: 12%; width: 215px; }
+  .testi-wall.is-enhanced .tw-card--13 { left: 20%; top: 44%; width: 225px; }
+  .testi-wall.is-enhanced .tw-card--14 { left: 64%; top: 44%; width: 225px; }
+  .testi-wall.is-enhanced .tw-card--15 { right: 1%; top: 66%; width: 240px; }
+
+  .testi-wall.is-enhanced .tw-logo {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 50%;
+    width: min(540px, 82vw);
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .testi-wall.is-enhanced .tw-logo__row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+  }
+
+  .testi-wall.is-enhanced .tw-logo img {
+    width: clamp(92px, 12vw, 128px);
+    height: auto;
+    filter: drop-shadow(0 18px 35px rgba(11, 39, 22, 0.18));
+  }
+
+  .testi-wall.is-enhanced .tw-logo__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  .testi-wall.is-enhanced .tw-logo__brand-name {
+    font-size: clamp(2.1rem, 4.4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .testi-wall.is-enhanced .tw-logo__brand-sub {
+    margin-top: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+    font-weight: 700;
+    letter-spacing: 0.44em;
+  }
+
+  .testi-wall.is-enhanced .tw-logo__tagline {
+    margin: 1.15rem 0 0;
+    color: var(--gold-ink);
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+    font-style: italic;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+}
+
+/* Reduced motion / print: clean static presentation ------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .testi-wall.is-enhanced .tw-stage {
+    height: auto;
+    min-height: 0;
+    padding: clamp(4rem, 8vw, 6.5rem) var(--gutter);
+  }
+
+  .testi-wall.is-enhanced .tw-centre {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .testi-wall.is-enhanced .tw-wall {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 1.1rem;
+    max-width: calc(var(--container) + (var(--gutter) * 2));
+    margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+  }
+
+  .testi-wall.is-enhanced .tw-card {
+    position: relative;
+    width: auto;
+  }
+}
+
+@media print {
+  .testi-wall {
+    background: #fff;
+  }
+
+  .tw-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
