@@ -75,7 +75,8 @@
   text-underline-offset: 3px;
 }
 
-.gi-partner-logo {
+.gi-partner-logo,
+.li-partner-logo {
   display: block;
   flex: none;
   width: 240px;

@@ -33,13 +33,15 @@
   <link rel="icon" href="assets/img/favicon-16.png?v=3e18a095" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=7c8a2b1c" sizes="180x180">
   <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" as="image" href="assets/img/life-insurance-couple.webp?v=9415056c" fetchpriority="high">
 
   <link rel="stylesheet" href="css/base.css?v=8e971e52">
   <link rel="stylesheet" href="css/layout.css?v=c9068546">
   <link rel="stylesheet" href="css/components.css?v=bfbcf9f1">
-  <link rel="stylesheet" href="css/pages.css?v=7bf0ead6">
+  <link rel="stylesheet" href="css/pages.css?v=a1dd7111">
   <link rel="stylesheet" href="css/motion.css?v=f27abc3e">
 
+  <script src="js/main.js?v=de138812" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -128,9 +130,9 @@
   </dialog>
 
   <main id="main">
-    <section class="page-hero">
+    <section class="section section--paper" aria-labelledby="why-life-title">
       <div class="container">
-        <nav aria-label="Breadcrumb">
+        <nav class="gi-breadcrumb" aria-label="Breadcrumb">
           <ol class="breadcrumb">
             <li><a href="index.html">Home</a></li>
             <li><a href="services.html">Services</a></li>
@@ -138,17 +140,21 @@
             <li><span aria-current="page">Life Insurance</span></li>
           </ol>
         </nav>
-        <div class="page-hero__grid">
-          <div data-reveal>
-            <span class="eyebrow">Life Insurance</span>
-            <h1>Protection that outlives you.</h1>
-            <p class="lead">Term and protection plans that keep your family's plans intact, whatever happens to you.</p>
-          </div>
-          <div class="page-hero__aside" data-reveal>
-            <div class="aside-card">
-              <span class="aside-card__label">Details coming soon</span>
-              <p>We're preparing the full life insurance details. In the meantime, book a consultation and we'll walk you through it.</p>
-            </div>
+
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Protection planning</span>
+          <h2 id="why-life-title">Why Life Insurance?</h2>
+        </div>
+
+        <div class="gi-why__grid">
+          <figure class="gi-why__image" data-reveal>
+            <img src="assets/img/life-insurance-couple.webp?v=9415056c" alt="A couple reviewing their life insurance cover together on a laptop" width="556" height="371" fetchpriority="high" decoding="async">
+            <figcaption>Protection for the people who depend on you.</figcaption>
+          </figure>
+
+          <div class="gi-why__body" data-reveal>
+            <p>We prioritize insurance planning as a must, because it is protection against life-cover risk. It will help you understand whether you are under-insured or over-insured, and the existing policies can be earmarked in the financial planning structure. Life insurance is important to people who want to protect their family from financial distress after their death. It can be used to provide financial security for loved ones.</p>
+            <p>The proceeds from a life insurance policy are paid to the beneficiary on a tax-free basis, which provides a lump sum that can be used for a number of purposes. Depending on the type of policy chosen, life insurance can also provide a savings component for the policyholder.</p>
           </div>
         </div>
       </div>
@@ -156,32 +162,6 @@
 
     <section class="section section--paper">
       <div class="container">
-        <div class="section-head-row">
-          <div class="section-head">
-            <h2>What's included</h2>
-            <p class="lead">Detailed information for this cover is on its way. Here is what working with us looks like in the meantime.</p>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <article class="card">
-            <h3>Cover review</h3>
-            <p>We review your existing policies, identify the gaps that matter and prioritise what to fix first.</p>
-          </article>
-          <article class="card">
-            <h3>Plain-language advice</h3>
-            <p>Clear about what it covers, what it excludes and what it costs—before you commit to anything.</p>
-          </article>
-          <article class="card">
-            <h3>Claims support</h3>
-            <p>Guidance through the claims process when you need it most, so nothing is left to guesswork.</p>
-          </article>
-        </div>
-
-        <div class="section-head detail-note-head">
-          <p class="play-detail__note"><strong>Important:</strong> Insurance is the subject matter of solicitation. Cover depends on the insurer's underwriting and the policy terms.</p>
-        </div>
-
         <div class="cta-band cta-band--spaced">
           <div class="container">
             <div class="cta-card">
@@ -189,9 +169,16 @@
                 <span class="eyebrow">Talk to us</span>
                 <h2 id="cta-title">Get the life insurance conversation started.</h2>
                 <p>Bring your questions and your existing policies—we'll help you see the next clear step.</p>
+                <p class="gi-contact-details">
+                  <strong>For an appointment:</strong><br>
+                  <a href="tel:+919814074005">+91 98140 74005</a> · <a href="mailto:agsstocks@gmail.com">agsstocks@gmail.com</a><br>
+                  Ludhiana, Punjab · By appointment<br>
+                  Mon–Sat · 10:00–18:30 IST
+                </p>
               </div>
               <div class="cta-card__actions">
                 <a class="btn btn--gold" href="contact.html">Book a free consultation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                <img class="li-partner-logo" src="assets/img/icici-life-logo.webp?v=71682e25" alt="ICICI Life Insurance" width="620" height="212" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
