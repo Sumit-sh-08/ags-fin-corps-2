@@ -832,3 +832,154 @@
   .ss-progress,
   .ss-cue { display: none !important; }
 }
+
+/* ==========================================================================
+   Mobile-only scrolling playcard deck (max-width: 767px)
+   The four solution panels become swipeable snap cards with dot nav and
+   gentle auto-advance. Above 767px the deck wrapper is display:contents,
+   so desktop pinned and tablet stacked layouts are untouched.
+   ========================================================================== */
+
+.ss-deck {
+  display: contents;
+}
+
+.ss-deck__nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Intro, then dots/hint, then the deck — so navigation is visible
+     without scrolling past a full-height card first. */
+  .scroll-services .ss-stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scroll-services .ss-intro {
+    order: 1;
+    width: 100%;
+    padding-bottom: 1.6rem;
+  }
+
+  .ss-deck {
+    order: 3;
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.5rem var(--gutter) 3.25rem;
+  }
+
+  .ss-deck::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ss-deck .ss-panel {
+    flex: 0 0 min(86vw, 340px);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    margin: 0;
+    padding: 1.7rem 1.35rem 1.9rem;
+    border: 1px solid rgba(229, 201, 139, 0.18);
+    border-radius: 24px;
+    background: linear-gradient(
+      180deg,
+      rgba(18, 61, 38, 0.6),
+      rgba(8, 24, 16, 0.88)
+    );
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  }
+
+  .ss-deck .ss-panel + .ss-panel {
+    border-top: 1px solid rgba(229, 201, 139, 0.18);
+  }
+
+  .ss-deck .ss-panel__copy {
+    flex: none;
+  }
+
+  .ss-deck .ss-panel__visual {
+    margin-top: auto;
+    padding-top: 1.8rem;
+    width: 100%;
+  }
+
+  .ss-deck .ss-ctas {
+    margin-top: 1.6rem;
+  }
+
+  .ss-deck .ss-visual--insurance {
+    min-height: 270px;
+  }
+
+  /* Dot navigation -------------------------------------------------------- */
+  .ss-deck__nav {
+    order: 2;
+    display: block;
+    padding: 0 1rem 1.1rem;
+    text-align: center;
+  }
+
+  .ss-deck__hint {
+    margin: 0 0 0.7rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(229, 201, 139, 0.75);
+  }
+
+  .ss-deck__dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .ss-deck__dots button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid rgba(248, 246, 240, 0.18);
+    border-radius: 999px;
+    background: rgba(248, 246, 240, 0.05);
+    color: rgba(248, 246, 240, 0.62);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 300ms ease, border-color 300ms ease,
+      color 300ms ease;
+  }
+
+  .ss-deck__dots button span {
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    color: rgba(229, 201, 139, 0.8);
+  }
+
+  .ss-deck__dots button[aria-current="true"] {
+    border-color: var(--ss-gold);
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--ss-ivory);
+  }
+}
+
+@media print {
+  .ss-deck {
+    display: block;
+    overflow: visible;
+  }
+
+  .ss-deck__nav {
+    display: none !important;
+  }
+}

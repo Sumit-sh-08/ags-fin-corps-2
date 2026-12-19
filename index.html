@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="css/components.css?v=bfbcf9f1">
   <link rel="stylesheet" href="css/pages.css?v=7bf0ead6">
   <link rel="stylesheet" href="css/motion.css?v=cce9aa3b">
-  <link rel="stylesheet" href="css/scroll-services.css?v=4cdb3ad9">
+  <link rel="stylesheet" href="css/scroll-services.css?v=94d7946d">
   <link rel="stylesheet" href="css/testimonials-scroll.css?v=aacf9cc5">
 
   <script type="application/ld+json">
@@ -102,7 +102,7 @@
 
   <script src="js/main.js?v=428a924e" defer></script>
   <script src="js/motion-loader.js?v=44c395d6" data-gsap="js/vendor/gsap.min.js?v=28033e44" data-scrolltrigger="js/vendor/ScrollTrigger.min.js?v=ad33c2df" defer></script>
-  <script src="js/scroll-services.js?v=47d3c6b8" defer></script>
+  <script src="js/scroll-services.js?v=7a83aabb" defer></script>
   <script src="js/testimonials-scroll.js?v=3fb3e618" defer></script>
 </head>
 <body>
@@ -309,6 +309,9 @@
           <p>Discover financial solutions designed around your goals, aspirations and evolving needs.</p>
         </div>
 
+        <!-- Mobile-only card deck (<=767px); display:contents above that -->
+        <div class="ss-deck" data-ss-deck tabindex="0" role="region" aria-label="Financial solutions — scroll horizontally to explore each card">
+
         <!-- 01 Mutual Funds -->
         <article class="ss-panel" aria-labelledby="ss-mf-title">
           <div class="ss-panel__copy">
@@ -467,6 +470,18 @@
             </svg>
           </div>
         </article>
+
+        </div>
+
+        <div class="ss-deck__nav" data-ss-deck-nav>
+          <p class="ss-deck__hint" aria-hidden="true">Swipe to explore</p>
+          <div class="ss-deck__dots" role="group" aria-label="Choose a financial solution card">
+            <button type="button" data-ss-deck-dot="0" aria-current="true" aria-label="Show Mutual Funds card"><span>01</span>Mutual Funds</button>
+            <button type="button" data-ss-deck-dot="1" aria-label="Show GIFT City card"><span>02</span>GIFT City</button>
+            <button type="button" data-ss-deck-dot="2" aria-label="Show Insurance card"><span>03</span>Insurance</button>
+            <button type="button" data-ss-deck-dot="3" aria-label="Show NRI Corner card"><span>04</span>NRI Corner</button>
+          </div>
+        </div>
 
       </div>
     </section>

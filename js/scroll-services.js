@@ -34,9 +34,10 @@
   };
 
   var initLightReveals = function () {
+    /* Tablet only (768-960px): at <=767px panels live in the card deck. */
     if (
       !hasObserver ||
-      !window.matchMedia("(max-width: 960px)").matches ||
+      !window.matchMedia("(min-width: 768px) and (max-width: 960px)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
@@ -54,6 +55,132 @@
     panels.forEach(function (panel) {
       lightObserver.observe(panel);
     });
+  };
+
+  /* Mobile scrolling playcard deck (<=767px) ------------------------------ */
+  var initMobileDeck = function () {
+    var deck = section.querySelector("[data-ss-deck]");
+    var dots = section.querySelectorAll("[data-ss-deck-dot]");
+    if (!deck || !dots.length) return;
+
+    var mobileQuery = window.matchMedia("(max-width: 767px)");
+    var reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var activeIndex = 0;
+    var queued = false;
+    var inView = false;
+    var lastInteract = 0;
+
+    var step = function () {
+      if (panels.length < 2) return deck.clientWidth || 1;
+      return panels[1].offsetLeft - panels[0].offsetLeft || 1;
+    };
+
+    var targetLeft = function (index) {
+      var panel = panels[index];
+      if (!panel) return 0;
+      var left =
+        panel.offsetLeft -
+        deck.offsetLeft -
+        (deck.clientWidth - panel.offsetWidth) / 2;
+      return Math.max(0, left);
+    };
+
+    var nearestIndex = function () {
+      return Math.max(
+        0,
+        Math.min(panels.length - 1, Math.round(deck.scrollLeft / step()))
+      );
+    };
+
+    var sync = function () {
+      var index = nearestIndex();
+      if (index === activeIndex) return;
+      activeIndex = index;
+      panels.forEach(function (panel, i) {
+        panel.classList.toggle("is-deck-active", i === index);
+      });
+      dots.forEach(function (dot, i) {
+        if (i === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+
+    var goTo = function (index, instant) {
+      activeIndex = index;
+      sync();
+      deck.scrollTo({
+        left: targetLeft(index),
+        behavior: instant || reducedQuery.matches ? "auto" : "smooth"
+      });
+    };
+
+    deck.addEventListener(
+      "scroll",
+      function () {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(function () {
+          sync();
+          queued = false;
+        });
+      },
+      { passive: true }
+    );
+
+    var markInteract = function () {
+      lastInteract = Date.now();
+    };
+    deck.addEventListener("pointerdown", markInteract, { passive: true });
+    deck.addEventListener("wheel", markInteract, { passive: true });
+
+    dots.forEach(function (dot, i) {
+      dot.addEventListener("click", function () {
+        markInteract();
+        goTo(i);
+      });
+    });
+
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener("change", function () {
+        markInteract();
+        if (mobileQuery.matches) goTo(nearestIndex(), true);
+      });
+    }
+
+    /* Gentle auto-advance while the deck is on screen; pauses for a while
+       after any touch, wheel or dot interaction, and never runs under
+       prefers-reduced-motion. */
+    if (hasObserver) {
+      var deckObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+          });
+        },
+        { threshold: 0.25 }
+      );
+      deckObserver.observe(section);
+    }
+
+    window.setInterval(function () {
+      if (
+        !inView ||
+        document.hidden ||
+        !mobileQuery.matches ||
+        reducedQuery.matches ||
+        Date.now() - lastInteract < 9000
+      ) {
+        return;
+      }
+      goTo((nearestIndex() + 1) % panels.length);
+    }, 4500);
+
+    /* Start centred on the first card once fonts/layout settle. */
+    var settle = function () {
+      if (mobileQuery.matches) goTo(0, true);
+    };
+    if (document.readyState === "complete") settle();
+    else window.addEventListener("load", settle, { once: true });
   };
 
   var initWithGsap = function () {
@@ -407,6 +534,8 @@
       }
     });
   };
+
+  initMobileDeck();
 
   if (window.gsap && window.ScrollTrigger) {
     initWithGsap();
