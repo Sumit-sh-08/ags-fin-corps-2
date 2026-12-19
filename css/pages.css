@@ -85,6 +85,22 @@
   border-radius: 10px;
 }
 
+.partner-logos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.7rem;
+  width: 320px;
+  max-width: 100%;
+}
+
+.partner-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
 /* --------------------------------------------------------------------------
    Home — section header row, security panel, FAQ
    -------------------------------------------------------------------------- */
