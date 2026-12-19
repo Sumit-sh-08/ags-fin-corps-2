@@ -248,7 +248,7 @@
 
     var animate = function (node) {
       var startTime = null;
-      var duration = 1600;
+      var duration = 800;
       var tick = function (now) {
         if (startTime === null) startTime = now;
         var progress = Math.min(1, (now - startTime) / duration);
