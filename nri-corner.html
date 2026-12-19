@@ -34,11 +34,13 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=7c8a2b1c" sizes="180x180">
   <link rel="manifest" href="site.webmanifest">
 
+  <link rel="preload" as="image" href="assets/img/nri-hero.jpeg?v=ea6099ce">
   <link rel="stylesheet" href="css/base.css?v=8e971e52">
   <link rel="stylesheet" href="css/layout.css?v=c9068546">
   <link rel="stylesheet" href="css/components.css?v=bfbcf9f1">
   <link rel="stylesheet" href="css/pages.css?v=92db8e6e">
   <link rel="stylesheet" href="css/motion.css?v=f27abc3e">
+  <link rel="stylesheet" href="css/spokes.css?v=d0286af2">
   <script src="js/main.js?v=de138812" defer></script>
 </head>
 <body>
@@ -128,28 +130,17 @@
   </dialog>
 
   <main id="main">
-    <section class="page-hero">
+    <!-- NRI hero -->
+    <section class="nri-hero" aria-labelledby="nri-title">
       <div class="container">
-        <nav aria-label="Breadcrumb">
+        <nav class="nri-hero__crumb" aria-label="Breadcrumb">
           <ol class="breadcrumb">
             <li><a href="index.html">Home</a></li>
             <li><a href="services.html">Services</a></li>
             <li><span aria-current="page">NRI Corner</span></li>
           </ol>
         </nav>
-        <div class="page-hero__grid">
-          <div data-reveal>
-            <span class="eyebrow">NRI Corner</span>
-            <h1>Financial clarity across borders.</h1>
-            <p class="lead">NRI households manage Indian assets across time zones. We create one clear picture—coordinating India-based investments, documentation and tax with your cross-border professionals.</p>
-          </div>
-          <div class="page-hero__aside" data-reveal>
-            <div class="aside-card">
-              <span class="aside-card__label">04 · Cross-border</span>
-              <p><strong>Best for:</strong> NRI households with property, investments or family in India, and professionals working abroad with Indian financial ties.</p>
-            </div>
-          </div>
-        </div>
+        <h1 class="nri-hero__title" id="nri-title">Financial clarity across borders.</h1>
       </div>
     </section>
 
