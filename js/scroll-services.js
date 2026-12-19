@@ -131,6 +131,7 @@
       lastInteract = Date.now();
     };
     deck.addEventListener("pointerdown", markInteract, { passive: true });
+    deck.addEventListener("pointerup", markInteract, { passive: true });
     deck.addEventListener("wheel", markInteract, { passive: true });
 
     dots.forEach(function (dot, i) {
@@ -147,9 +148,9 @@
       });
     }
 
-    /* Gentle auto-advance while the deck is on screen; pauses for a while
-       after any touch, wheel or dot interaction, and never runs under
-       prefers-reduced-motion. */
+    /* Continuous drift while the deck is on screen (like the testimonial
+       marquee): pauses for a few seconds after any touch, wheel or dot
+       interaction, and never runs under prefers-reduced-motion. */
     if (hasObserver) {
       var deckObserver = new IntersectionObserver(
         function (entries) {
@@ -162,18 +163,29 @@
       deckObserver.observe(section);
     }
 
-    window.setInterval(function () {
+    var driftLast = null;
+    var drift = function (now) {
+      window.requestAnimationFrame(drift);
+      if (driftLast === null) driftLast = now;
+      var elapsed = Math.min(50, now - driftLast);
+      driftLast = now;
+
       if (
         !inView ||
         document.hidden ||
         !mobileQuery.matches ||
         reducedQuery.matches ||
-        Date.now() - lastInteract < 9000
+        Date.now() - lastInteract < 2500
       ) {
         return;
       }
-      goTo((nearestIndex() + 1) % panels.length);
-    }, 4500);
+
+      var maxLeft = deck.scrollWidth - deck.clientWidth;
+      if (maxLeft <= 0) return;
+      deck.scrollLeft += (40 * elapsed) / 1000;
+      if (deck.scrollLeft >= maxLeft - 1) deck.scrollLeft = 0;
+    };
+    window.requestAnimationFrame(drift);
 
     /* Start centred on the first card once fonts/layout settle. */
     var settle = function () {

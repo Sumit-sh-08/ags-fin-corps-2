@@ -868,7 +868,10 @@
     align-items: stretch;
     gap: 14px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    /* No scroll-snap while drifting: snap would pull every small
+       increment back to a card boundary. Dot navigation still
+       scrolls exactly to each card. */
+    scroll-snap-type: none;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding: 0.5rem var(--gutter) 3.25rem;
