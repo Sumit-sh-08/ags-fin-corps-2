@@ -527,26 +527,90 @@
 }
 
 /* --------------------------------------------------------------------------
-   Giftcity Investments page — hero artwork
+   Giftcity Investments page — hero
    -------------------------------------------------------------------------- */
 
-/* GIFT City hero — editorial skyline backdrop blended into the cream theme */
-.page-hero--giftcity {
-  background-color: var(--cream);
-  background-image:
-    linear-gradient(90deg, rgba(247, 243, 233, 0.99) 0%, rgba(247, 243, 233, 0.96) 30%, rgba(247, 243, 233, 0.74) 50%, rgba(247, 243, 233, 0.32) 70%, rgba(247, 243, 233, 0.1) 100%),
-    linear-gradient(180deg, rgba(247, 243, 233, 0.2) 0%, rgba(247, 243, 233, 0) 45%, rgba(247, 243, 233, 0.45) 100%),
-    url("../assets/img/gift-city-hero.avif?v=8cbbc1cd");
-  background-size: cover;
-  background-position: center right;
+/* Giftcity hero — enhanced GIFT City skyline photo shown directly, no colour overlay */
+.giftcity-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: clamp(520px, 48vw, 640px);
+  padding-block: clamp(1.5rem, 2.6vw, 2.25rem);
+  background-image: url("../assets/img/giftcity-hero.jpeg?v=b16c558f");
   background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center 52%;
+  color: var(--cream);
 }
 
-@media (max-width: 900px) {
-  .page-hero--giftcity {
-    background-image:
-      linear-gradient(180deg, rgba(247, 243, 233, 0.97) 0%, rgba(247, 243, 233, 0.93) 55%, rgba(247, 243, 233, 0.72) 100%),
-      url("../assets/img/gift-city-hero.avif?v=8cbbc1cd");
-    background-position: center bottom;
+.giftcity-hero .container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.giftcity-hero__crumb {
+  display: flex;
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+
+.giftcity-hero .breadcrumb {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid rgba(247, 243, 233, 0.34);
+  border-radius: 999px;
+  background: rgba(11, 39, 22, 0.6);
+  color: rgba(247, 243, 233, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+}
+
+.giftcity-hero .breadcrumb li + li::before {
+  color: rgba(233, 220, 186, 0.55);
+}
+
+.giftcity-hero .breadcrumb a:hover {
+  color: var(--gold-soft);
+}
+
+.giftcity-hero .breadcrumb [aria-current="page"] {
+  color: var(--cream);
+}
+
+.giftcity-hero__title {
+  max-width: 15ch;
+  margin: auto auto;
+  text-align: center;
+  translate: 0 -3.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2.35rem, 4.7vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.015em;
+  color: #fffdf6;
+  text-shadow: 0 2px 3px rgba(8, 20, 12, 0.6), 0 10px 36px rgba(8, 20, 12, 0.68);
+}
+
+@media (max-width: 1020px) {
+  .giftcity-hero {
+    min-height: clamp(480px, 56vw, 580px);
+    background-position: 55% 50%;
+  }
+}
+
+@media (max-width: 640px) {
+  .giftcity-hero {
+    min-height: 560px;
+    background-position: 50% 50%;
+  }
+
+  .giftcity-hero .breadcrumb {
+    padding: 0.35rem 0.75rem;
+  }
+
+  .giftcity-hero__title {
+    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
   }
 }
