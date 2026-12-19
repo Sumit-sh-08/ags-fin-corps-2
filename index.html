@@ -40,7 +40,7 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/base.css?v=8e971e52">
-  <link rel="stylesheet" href="css/layout.css?v=431d2c90">
+  <link rel="stylesheet" href="css/layout.css?v=c9068546">
   <link rel="stylesheet" href="css/components.css?v=bfbcf9f1">
   <link rel="stylesheet" href="css/pages.css?v=7bf0ead6">
   <link rel="stylesheet" href="css/motion.css?v=f27abc3e">
@@ -100,7 +100,7 @@
   }
   </script>
 
-  <script src="js/main.js?v=22b1ec74" defer></script>
+  <script src="js/main.js?v=de138812" defer></script>
   <script src="js/motion-loader.js?v=44c395d6" data-gsap="js/vendor/gsap.min.js?v=28033e44" data-scrolltrigger="js/vendor/ScrollTrigger.min.js?v=ad33c2df" defer></script>
   <script src="js/scroll-services.js?v=bd86d3db" defer></script>
   <script src="js/testimonials-scroll.js?v=459afbd5" defer></script>
@@ -144,8 +144,8 @@
           <li><a class="nav__link" href="about.html">About</a></li>
           <li><a class="nav__link" href="contact.html">Contact</a></li>
           <li class="nav__item--has-dropdown">
-            <a class="nav__link" href="tools.html" aria-haspopup="true">More <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-            <ul class="nav__dropdown" aria-label="Calculators">
+            <button class="nav__link nav__link--toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-more-menu">More <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <ul class="nav__dropdown" id="nav-more-menu" aria-label="Calculators">
               <li><a href="sip-calculator.html#calculators">SIP Calculator</a></li>
               <li><a href="swp-calculator.html#calculators">SWP Calculator</a></li>
               <li><a href="retirement-calculator.html#calculators">Retirement Calculator</a></li>
@@ -190,8 +190,8 @@
           <li><a class="mobile-menu__link" href="services.html">Services <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
           <li><a class="mobile-menu__link" href="about.html">About <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
           <li><a class="mobile-menu__link" href="contact.html">Contact <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
-          <li><a class="mobile-menu__link" href="tools.html">More <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-            <ul class="mobile-menu__sub" aria-label="Calculators">
+          <li class="mobile-menu__item--has-sub"><button class="mobile-menu__link mobile-menu__link--toggle" type="button" aria-expanded="false" aria-controls="mobile-more-menu">More <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <ul class="mobile-menu__sub" id="mobile-more-menu" aria-label="Calculators" hidden>
               <li><a href="sip-calculator.html#calculators">SIP Calculator</a></li>
               <li><a href="swp-calculator.html#calculators">SWP Calculator</a></li>
               <li><a href="retirement-calculator.html#calculators">Retirement Calculator</a></li>

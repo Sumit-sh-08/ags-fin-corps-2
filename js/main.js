@@ -137,6 +137,18 @@
 
       menuOpen.addEventListener("click", openMenu);
 
+      /* Mobile "More" accordion: toggles the calculator list in place. */
+      var subToggles = menu.querySelectorAll(".mobile-menu__link--toggle");
+      subToggles.forEach(function (toggle) {
+        var panel = doc.getElementById(toggle.getAttribute("aria-controls"));
+        if (!panel) return;
+        toggle.addEventListener("click", function () {
+          var expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+          panel.hidden = expanded;
+        });
+      });
+
       menu.querySelectorAll("[data-menu-close]").forEach(function (button) {
         button.addEventListener("click", closeMenu);
       });
@@ -153,10 +165,64 @@
       menu.addEventListener("close", function () {
         menuOpen.setAttribute("aria-expanded", "false");
         doc.documentElement.classList.remove("menu-open");
+        subToggles.forEach(function (toggle) {
+          var panel = doc.getElementById(toggle.getAttribute("aria-controls"));
+          toggle.setAttribute("aria-expanded", "false");
+          if (panel) panel.hidden = true;
+        });
         menuOpen.focus({ preventScroll: true });
       });
 
       menuOpen.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  /* Desktop "More" dropdown: click toggles the calculator list ------------ */
+  var navDropdown = doc.querySelector(".nav__item--has-dropdown");
+  if (navDropdown) {
+    var navToggle = navDropdown.querySelector(".nav__link--toggle");
+    var navMenu = navDropdown.querySelector(".nav__dropdown");
+    if (navToggle && navMenu) {
+      var setNavOpen = function (open) {
+        navDropdown.classList.toggle("is-open", open);
+        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+
+      navToggle.addEventListener("click", function (event) {
+        event.preventDefault();
+        setNavOpen(!navDropdown.classList.contains("is-open"));
+      });
+
+      doc.addEventListener("click", function (event) {
+        if (!navDropdown.contains(event.target)) setNavOpen(false);
+      });
+
+      navDropdown.addEventListener("focusout", function () {
+        window.setTimeout(function () {
+          if (!navDropdown.contains(doc.activeElement)) setNavOpen(false);
+        }, 0);
+      });
+
+      navDropdown.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          setNavOpen(false);
+          navToggle.focus();
+        } else if (
+          event.key === "ArrowDown" &&
+          doc.activeElement === navToggle
+        ) {
+          event.preventDefault();
+          setNavOpen(true);
+          var firstItem = navMenu.querySelector("a");
+          if (firstItem) firstItem.focus();
+        }
+      });
+
+      navMenu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          setNavOpen(false);
+        });
+      });
     }
   }
 

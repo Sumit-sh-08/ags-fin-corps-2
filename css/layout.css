@@ -168,9 +168,17 @@
   background: var(--gold);
 }
 
-/* "More" dropdown: calculator list shown on hover / keyboard focus */
+/* "More" dropdown: calculator list shown on hover / click toggle */
 .nav__item--has-dropdown {
   position: relative;
+}
+
+/* The More trigger is a disclosure button, not a link to another page. */
+.nav__link--toggle {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .nav__item--has-dropdown .nav__link .icon {
@@ -200,14 +208,14 @@
 }
 
 .nav__item--has-dropdown:hover .nav__dropdown,
-.nav__item--has-dropdown:focus-within .nav__dropdown {
+.nav__item--has-dropdown.is-open .nav__dropdown {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
 }
 
 .nav__item--has-dropdown:hover .nav__link .icon,
-.nav__item--has-dropdown:focus-within .nav__link .icon {
+.nav__item--has-dropdown.is-open .nav__link .icon {
   transform: rotate(180deg);
 }
 
@@ -391,11 +399,34 @@
   color: var(--gold);
 }
 
+/* Mobile "More" accordion toggle: reveals the calculator list ------------ */
+.mobile-menu__link--toggle {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(247, 243, 233, 0.1);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobile-menu__link--toggle .icon {
+  transition: transform var(--speed) var(--ease);
+}
+
+.mobile-menu__link--toggle[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
 .mobile-menu__sub {
   display: grid;
   list-style: none;
   padding: 0.25rem 0 0.9rem 1.1rem;
   border-bottom: 1px solid rgba(247, 243, 233, 0.1);
+}
+
+.mobile-menu__sub[hidden] {
+  display: none;
 }
 
 .mobile-menu__sub a {
