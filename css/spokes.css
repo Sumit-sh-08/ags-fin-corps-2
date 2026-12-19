@@ -353,7 +353,7 @@
   background-image:
     linear-gradient(90deg, #f7f3e9 0%, #f7f3e9 32%, rgba(247, 243, 233, 0.95) 44%, rgba(247, 243, 233, 0.8) 55%, rgba(247, 243, 233, 0.55) 67%, rgba(247, 243, 233, 0.28) 82%, rgba(247, 243, 233, 0.14) 100%),
     linear-gradient(180deg, rgba(247, 243, 233, 0.35) 0%, rgba(247, 243, 233, 0.08) 28%, rgba(247, 243, 233, 0.06) 55%, rgba(247, 243, 233, 0.5) 100%),
-    url("../assets/img/insurance-hero.avif");
+    url("../assets/img/insurance-hero.avif?v=3516ae25");
   background-size: cover;
   background-position: center, center, right 30%;
   background-repeat: no-repeat;
@@ -363,7 +363,7 @@
   .page-hero--insurance {
     background-image:
       linear-gradient(180deg, rgba(247, 243, 233, 0.98) 0%, rgba(247, 243, 233, 0.94) 42%, rgba(247, 243, 233, 0.84) 72%, rgba(247, 243, 233, 0.68) 100%),
-      url("../assets/img/insurance-hero.avif");
+      url("../assets/img/insurance-hero.avif?v=3516ae25");
     background-size: cover;
     background-position: center, right bottom;
   }
@@ -474,7 +474,7 @@
   background-image:
     linear-gradient(90deg, rgba(247, 243, 233, 1) 0%, rgba(247, 243, 233, 0.99) 34%, rgba(247, 243, 233, 0.96) 46%, rgba(247, 243, 233, 0.84) 58%, rgba(247, 243, 233, 0.55) 72%, rgba(247, 243, 233, 0.25) 86%, rgba(247, 243, 233, 0.06) 100%),
     linear-gradient(180deg, rgba(247, 243, 233, 0.2) 0%, rgba(247, 243, 233, 0.02) 30%, rgba(247, 243, 233, 0.02) 55%, rgba(247, 243, 233, 0.62) 100%),
-    url("../assets/img/mutual-funds-hero.webp");
+    url("../assets/img/mutual-funds-hero.webp?v=ce40d45c");
   background-size: cover;
   background-position: center, center, center 22%;
   background-repeat: no-repeat;
@@ -484,7 +484,7 @@
   .page-hero--mutualfunds {
     background-image:
       linear-gradient(180deg, rgba(247, 243, 233, 0.98) 0%, rgba(247, 243, 233, 0.94) 45%, rgba(247, 243, 233, 0.82) 72%, rgba(247, 243, 233, 0.68) 100%),
-      url("../assets/img/mutual-funds-hero.webp");
+      url("../assets/img/mutual-funds-hero.webp?v=ce40d45c");
     background-size: cover;
     background-position: center, center bottom;
   }
@@ -500,7 +500,7 @@
   background-image:
     linear-gradient(90deg, rgba(247, 243, 233, 0.99) 0%, rgba(247, 243, 233, 0.96) 30%, rgba(247, 243, 233, 0.74) 50%, rgba(247, 243, 233, 0.32) 70%, rgba(247, 243, 233, 0.1) 100%),
     linear-gradient(180deg, rgba(247, 243, 233, 0.2) 0%, rgba(247, 243, 233, 0) 45%, rgba(247, 243, 233, 0.45) 100%),
-    url("../assets/img/gift-city-hero.jpg");
+    url("../assets/img/gift-city-hero.jpg?v=64f4d79f");
   background-size: cover;
   background-position: center right;
   background-repeat: no-repeat;
@@ -510,7 +510,7 @@
   .page-hero--giftcity {
     background-image:
       linear-gradient(180deg, rgba(247, 243, 233, 0.97) 0%, rgba(247, 243, 233, 0.93) 55%, rgba(247, 243, 233, 0.72) 100%),
-      url("../assets/img/gift-city-hero.jpg");
+      url("../assets/img/gift-city-hero.jpg?v=64f4d79f");
     background-position: center bottom;
   }
 }
