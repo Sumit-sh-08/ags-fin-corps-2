@@ -38,9 +38,11 @@
   };
 
   var initLightReveals = function () {
+    /* Tablet only (768-960px): below 768px the CSS marquee replaces the
+       wall, so the original cards are hidden and need no reveal. */
     if (
       !hasObserver ||
-      !window.matchMedia("(max-width: 960px)").matches ||
+      !window.matchMedia("(min-width: 768px) and (max-width: 960px)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
@@ -227,6 +229,102 @@
     if (document.readyState === "complete") refresh();
     else window.addEventListener("load", refresh, { once: true });
   };
+
+  /* Mobile marquee (<=767px): accessible label + touch drag --------------- */
+  var mobileQuery = window.matchMedia("(max-width: 767px)");
+  var mobileTitle = section.querySelector("#testi-title-mobile");
+
+  var syncSectionLabel = function () {
+    if (mobileTitle && mobileQuery.matches) {
+      section.setAttribute("aria-labelledby", "testi-title-mobile");
+    } else {
+      section.setAttribute("aria-labelledby", "testi-title");
+    }
+  };
+  syncSectionLabel();
+  if (mobileQuery.addEventListener) {
+    mobileQuery.addEventListener("change", syncSectionLabel);
+  }
+
+  /* Horizontal drag scrubs the CSS animation timeline directly, so the
+     rows stay seamless. Vertical page scrolling is untouched
+     (touch-action: pan-y on the rows). */
+  var initMobileMarquee = function () {
+    var rows = section.querySelectorAll(".twm-row");
+    if (!rows.length) return;
+
+    var drag = null;
+
+    var endDrag = function () {
+      if (!drag) return;
+      drag.row.classList.remove("is-dragging");
+      if (drag.anim && drag.anim.playState === "paused") drag.anim.play();
+      drag = null;
+    };
+
+    rows.forEach(function (row) {
+      var track = row.querySelector("[data-twm-track]");
+      if (!track) return;
+
+      row.addEventListener(
+        "pointerdown",
+        function (event) {
+          if (!mobileQuery.matches) return;
+          if (
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            return;
+          }
+          if (event.button !== undefined && event.button !== 0) return;
+
+          var animations = track.getAnimations();
+          var anim = animations.length ? animations[0] : null;
+          if (!anim || !anim.effect) return;
+
+          var timing = anim.effect.getTiming();
+          var duration = timing.duration;
+          var group = track.querySelector(".twm-group");
+          if (!duration || typeof duration !== "number" || !group) return;
+
+          drag = {
+            row: row,
+            anim: anim,
+            startX: event.clientX,
+            startTime: anim.currentTime || 0,
+            duration: duration,
+            groupWidth: group.offsetWidth || 1
+          };
+          row.classList.add("is-dragging");
+          anim.pause();
+          if (row.setPointerCapture) {
+            try {
+              row.setPointerCapture(event.pointerId);
+            } catch (error) {
+              /* Pointer capture is a progressive enhancement. */
+            }
+          }
+        },
+        { passive: true }
+      );
+
+      row.addEventListener(
+        "pointermove",
+        function (event) {
+          if (!drag || drag.row !== row) return;
+          var dx = event.clientX - drag.startX;
+          var next =
+            drag.startTime - (dx / drag.groupWidth) * drag.duration;
+          drag.anim.currentTime =
+            ((next % drag.duration) + drag.duration) % drag.duration;
+        },
+        { passive: true }
+      );
+
+      row.addEventListener("pointerup", endDrag, { passive: true });
+      row.addEventListener("pointercancel", endDrag, { passive: true });
+    });
+  };
+  initMobileMarquee();
 
   if (window.gsap && window.ScrollTrigger) {
     initWithGsap();

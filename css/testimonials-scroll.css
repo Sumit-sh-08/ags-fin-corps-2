@@ -291,3 +291,229 @@
     box-shadow: none;
   }
 }
+
+/* ==========================================================================
+   Mobile-only testimonial marquee (max-width: 767px)
+   Two counter-scrolling rows with the trust statement between them.
+   The desktop/tablet wall above is untouched: at 768px and up the marquee
+   stays hidden and the original .tw-stage renders exactly as before.
+   ========================================================================== */
+
+.tw-mobile {
+  display: none;
+}
+
+@keyframes twm-scroll-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes twm-scroll-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@media (max-width: 767px) {
+  .testi-wall .tw-stage {
+    display: none;
+  }
+
+  .testi-wall .tw-mobile {
+    display: block;
+    padding: 3rem 0 3.25rem;
+  }
+
+  /* One row viewport: cards peek in/out at the edges, soft edge fade ----- */
+  .twm-row {
+    overflow: hidden;
+    padding: 0.65rem 0;
+    touch-action: pan-y;
+    cursor: grab;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 9%,
+      #000 91%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 9%,
+      #000 91%,
+      transparent
+    );
+  }
+
+  .twm-row.is-dragging {
+    cursor: grabbing;
+  }
+
+  /* Track = two identical groups; -50% loops seamlessly ------------------ */
+  .twm-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .twm-group {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .twm-card {
+    flex: 0 0 288px;
+    width: 288px;
+    height: 192px;
+    margin: 0 12px 0 0;
+    padding: 1.05rem 1.15rem 1rem;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 12px 28px -14px rgba(11, 39, 22, 0.18);
+  }
+
+  .twm-card__stars {
+    color: var(--gold);
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    line-height: 1;
+  }
+
+  .twm-card blockquote {
+    flex: 1;
+    min-height: 0;
+    margin: 0.6rem 0 0;
+  }
+
+  .twm-card blockquote p {
+    margin: 0;
+    color: var(--muted-strong);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .twm-card figcaption {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.8rem;
+  }
+
+  .twm-avatar {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--tw-av, var(--forest));
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+  }
+
+  .twm-who {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+    min-width: 0;
+  }
+
+  .twm-who strong {
+    color: var(--ink);
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .twm-who small {
+    color: var(--muted);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* Trust statement between the rows -------------------------------------- */
+  .twm-trust {
+    text-align: center;
+    padding: 1.35rem 1.5rem 1.15rem;
+  }
+
+  .twm-trust__eyebrow {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+
+  .twm-trust__title {
+    margin: 0.55rem 0 0;
+    font-size: clamp(1.85rem, 8.4vw, 2.2rem);
+    line-height: 1.15;
+    color: var(--forest-deep);
+  }
+
+  .twm-trust__title span {
+    color: var(--gold-ink);
+    white-space: nowrap;
+  }
+
+  .twm-trust__sub {
+    margin: 0.6rem auto 0;
+    max-width: 300px;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .twm-track--left {
+    animation: twm-scroll-left 38s linear infinite;
+  }
+
+  .twm-track--right {
+    animation: twm-scroll-right 42s linear infinite;
+  }
+}
+
+/* Reduced motion on mobile: no auto-scroll; rows scroll natively ---------- */
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .twm-row {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: none;
+    mask-image: none;
+    cursor: default;
+  }
+
+  .twm-track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .twm-group[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+@media print {
+  .tw-mobile {
+    display: none !important;
+  }
+}
