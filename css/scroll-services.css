@@ -876,7 +876,7 @@
   .ss-deck {
     order: 3;
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 14px;
     overflow-x: auto;
     /* No scroll-snap while drifting: snap would pull every small
@@ -919,9 +919,19 @@
   }
 
   .ss-deck .ss-panel__visual {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     margin-top: 0;
     padding-top: 0.95rem;
     width: 100%;
+  }
+
+  /* Centred visuals keep the equal-height cards looking clean ------------- */
+  .ss-deck .ss-visual--insurance,
+  .ss-deck .ss-visual--nri {
+    align-items: center;
   }
 
   /* Compact copy so copy + visual fit a phone screen ---------------------- */
