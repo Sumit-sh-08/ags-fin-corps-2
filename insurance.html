@@ -34,13 +34,13 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=7c8a2b1c" sizes="180x180">
   <link rel="manifest" href="site.webmanifest">
 
-  <link rel="preload" as="image" href="assets/img/insurance-hero.avif?v=3516ae25">
+  <link rel="preload" as="image" href="assets/img/insurance-family-hero.jpeg?v=6004bb73">
   <link rel="stylesheet" href="css/base.css?v=8e971e52">
   <link rel="stylesheet" href="css/layout.css?v=c9068546">
   <link rel="stylesheet" href="css/components.css?v=bfbcf9f1">
   <link rel="stylesheet" href="css/pages.css?v=92db8e6e">
   <link rel="stylesheet" href="css/motion.css?v=f27abc3e">
-  <link rel="stylesheet" href="css/spokes.css?v=7e845641">
+  <link rel="stylesheet" href="css/spokes.css?v=39da0f58">
 
   <script src="js/main.js?v=de138812" defer></script>
 </head>
@@ -131,101 +131,139 @@
   </dialog>
 
   <main id="main">
-    <section class="page-hero page-hero--insurance">
+    <!-- Insurance hero -->
+    <section class="insurance-hero" aria-labelledby="insurance-title">
       <div class="container">
-        <nav aria-label="Breadcrumb">
+        <nav class="insurance-hero__crumb" aria-label="Breadcrumb">
           <ol class="breadcrumb">
             <li><a href="index.html">Home</a></li>
             <li><a href="services.html">Services</a></li>
             <li><span aria-current="page">Insurance</span></li>
           </ol>
         </nav>
-        <div class="page-hero__grid">
-          <div data-reveal>
-            <span class="eyebrow">Insurance</span>
-            <h1>Protect the plan before you grow it.</h1>
-            <p class="lead">A good portfolio cannot compensate for a missing health cover or an under-insured income. We review what you already have, identify the gaps that matter and keep your cover aligned as your life changes.</p>
-          </div>
-          <div class="page-hero__aside" data-reveal>
-            <div class="aside-card">
-              <span class="aside-card__label">03 · Protection</span>
-              <p><strong>Best for:</strong> young families, single earners, business owners and anyone whose cover has not been reviewed in years.</p>
-            </div>
-          </div>
-        </div>
+        <h1 class="insurance-hero__title" id="insurance-title">Protect the plan before you grow it.</h1>
       </div>
     </section>
 
     <!-- Insurance covers -->
-    <section class="section insurance-covers" aria-labelledby="covers-title">
+    <section class="insurance-covers" aria-labelledby="covers-title">
       <div class="container">
-        <div class="section-head-row">
-          <div class="section-head">
-            <span class="eyebrow">Insurance covers</span>
-            <h2 id="covers-title">Choose your protection</h2>
-            <p class="lead">Five covers, one coherent protection plan. Pick the one you'd like to explore.</p>
-          </div>
-        </div>
+        <h2 class="visually-hidden" id="covers-title">Choose your protection</h2>
 
-        <div class="ins-grid">
-          <!-- General Insurance -->
-          <a class="ins-card" href="general-insurance.html" aria-label="General Insurance — home, contents and everyday risks">
-            <span class="ins-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 10.8 12 3.5l9 7.3"/>
-                <path d="M5.2 9.4v11.1h13.6V9.4"/>
-                <path d="M12 17.6c-2.1-1.7-3.2-2.9-3.2-4.1a1.75 1.75 0 0 1 3.2-1.9 1.75 1.75 0 0 1 3.2 1.9c0 1.2-1.1 2.4-3.2 4.1Z"/>
+        <div class="play-card-grid ins-grid" data-reveal-group>
+          <!-- Card 01: General Insurance -->
+          <a class="play-card" href="general-insurance.html">
+            <div class="play-card__head">
+              <span class="play-card__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.8 12 3.5l9 7.3"/>
+                  <path d="M5.2 9.4v11.1h13.6V9.4"/>
+                  <path d="M12 17.6c-2.1-1.7-3.2-2.9-3.2-4.1a1.75 1.75 0 0 1 3.2-1.9 1.75 1.75 0 0 1 3.2 1.9c0 1.2-1.1 2.4-3.2 4.1Z"/>
+                </svg>
+              </span>
+              <span class="play-card__num" aria-hidden="true">01</span>
+            </div>
+            <h3>General Insurance</h3>
+            <p>Home, contents and everyday risks—clear advice on what your protection includes and excludes.</p>
+            <div class="play-card__link">
+              <span>Explore general insurance</span>
+              <span class="bar"></span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
-            </span>
-            <span class="ins-card__title">General<br>Insurance</span>
+            </div>
           </a>
 
-          <!-- Life Insurance -->
-          <a class="ins-card" href="life-insurance.html" aria-label="Life Insurance — protection for your family's future">
-            <span class="ins-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 6.4c1.1-2 4-2.5 5.2-.6.9 1.5.3 3.3-1.1 4.5L12 14.2l-4.1-3.9C6.5 9.1 5.9 7.3 6.8 5.8c1.2-1.9 4.1-1.4 5.2.6Z"/>
-                <path d="M5 16.5c1.9 1.8 4.3 2.8 7 2.8s5.1-1 7-2.8"/>
+          <!-- Card 02: Life Insurance -->
+          <a class="play-card" href="life-insurance.html">
+            <div class="play-card__head">
+              <span class="play-card__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6.4c1.1-2 4-2.5 5.2-.6.9 1.5.3 3.3-1.1 4.5L12 14.2l-4.1-3.9C6.5 9.1 5.9 7.3 6.8 5.8c1.2-1.9 4.1-1.4 5.2.6Z"/>
+                  <path d="M5 16.5c1.9 1.8 4.3 2.8 7 2.8s5.1-1 7-2.8"/>
+                </svg>
+              </span>
+              <span class="play-card__num" aria-hidden="true">02</span>
+            </div>
+            <h3>Life Insurance</h3>
+            <p>Term and savings-linked cover that keeps your family's goals funded if income ever stops.</p>
+            <div class="play-card__link">
+              <span>Explore life insurance</span>
+              <span class="bar"></span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
-            </span>
-            <span class="ins-card__title">Life<br>Insurance</span>
+            </div>
           </a>
 
-          <!-- Health Insurance -->
-          <a class="ins-card" href="health-insurance.html" aria-label="Health Insurance — individual and family health covers">
-            <span class="ins-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 10a8 8 0 0 1 16 0Z"/>
-                <path d="M12 10v2.2"/>
-                <rect x="6.5" y="13.5" width="11" height="7" rx="1.5"/>
-                <path d="M10 13.5v-1.2h4v1.2"/>
-                <path d="M12 15.2v3.4M10.3 16.9h3.4"/>
+          <!-- Card 03: Health Insurance -->
+          <a class="play-card" href="health-insurance.html">
+            <div class="play-card__head">
+              <span class="play-card__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 10a8 8 0 0 1 16 0Z"/>
+                  <path d="M12 10v2.2"/>
+                  <rect x="6.5" y="13.5" width="11" height="7" rx="1.5"/>
+                  <path d="M10 13.5v-1.2h4v1.2"/>
+                  <path d="M12 15.2v3.4M10.3 16.9h3.4"/>
+                </svg>
+              </span>
+              <span class="play-card__num" aria-hidden="true">03</span>
+            </div>
+            <h3>Health Insurance</h3>
+            <p>Individual and family covers with the right room rent, waiting periods and claim support.</p>
+            <div class="play-card__link">
+              <span>Explore health insurance</span>
+              <span class="bar"></span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
-            </span>
-            <span class="ins-card__title">Health<br>Insurance</span>
+            </div>
           </a>
 
-          <!-- Travel Insurance -->
-          <a class="ins-card" href="travel-insurance.html" aria-label="Travel Insurance — trip protection for travellers">
-            <span class="ins-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          <!-- Card 04: Travel Insurance -->
+          <a class="play-card" href="travel-insurance.html">
+            <div class="play-card__head">
+              <span class="play-card__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                </svg>
+              </span>
+              <span class="play-card__num" aria-hidden="true">04</span>
+            </div>
+            <h3>Travel Insurance</h3>
+            <p>Medical emergencies, baggage and delays—protection wherever you travel.</p>
+            <div class="play-card__link">
+              <span>Explore travel insurance</span>
+              <span class="bar"></span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
-            </span>
-            <span class="ins-card__title">Travel<br>Insurance</span>
+            </div>
           </a>
 
-          <!-- Motor Insurance -->
-          <a class="ins-card" href="motor-insurance.html" aria-label="Motor Insurance — car and two-wheeler covers">
-            <span class="ins-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
-                <circle cx="7" cy="17" r="2"/>
-                <path d="M9 17h6"/>
-                <circle cx="17" cy="17" r="2"/>
+          <!-- Card 05: Motor Insurance -->
+          <a class="play-card" href="motor-insurance.html">
+            <div class="play-card__head">
+              <span class="play-card__icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                  <circle cx="7" cy="17" r="2"/>
+                  <path d="M9 17h6"/>
+                  <circle cx="17" cy="17" r="2"/>
+                </svg>
+              </span>
+              <span class="play-card__num" aria-hidden="true">05</span>
+            </div>
+            <h3>Motor Insurance</h3>
+            <p>Comprehensive and third-party cover for cars and two-wheelers—clear, not confusing.</p>
+            <div class="play-card__link">
+              <span>Explore motor insurance</span>
+              <span class="bar"></span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
-            </span>
-            <span class="ins-card__title">Motor<br>Insurance</span>
+            </div>
           </a>
         </div>
       </div>
@@ -233,7 +271,7 @@
 
     <section class="cta-band insurance-cta" aria-labelledby="cta-title">
       <div class="container">
-        <div class="cta-card">
+        <div class="cta-card" data-reveal>
           <div class="cta-card__content">
             <span class="eyebrow">Review your protection?</span>
             <h2 id="cta-title">Get your cover right.</h2>
@@ -241,6 +279,7 @@
           </div>
           <div class="cta-card__actions">
             <a class="btn btn--gold" href="contact.html">Book a free consultation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <a class="btn btn--outline-light" href="tel:+919814074005"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+91 98140 74005</a>
           </div>
         </div>
       </div>
