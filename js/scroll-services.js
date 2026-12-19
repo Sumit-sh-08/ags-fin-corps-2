@@ -11,353 +11,407 @@
   "use strict";
 
   var section = document.querySelector("[data-scroll-services]");
-  if (!section || !window.gsap || !window.ScrollTrigger) return;
-
-  gsap.registerPlugin(ScrollTrigger);
+  if (!section) return;
 
   var panels = section.querySelectorAll(".ss-panel");
   var progressButtons = section.querySelectorAll("[data-goto]");
   var progressFill = section.querySelector("[data-ss-fill]");
   if (!panels.length) return;
 
-  var mm = gsap.matchMedia();
+  var hasObserver = "IntersectionObserver" in window;
+  var lightObserver = null;
 
-  /* Helpers --------------------------------------------------------------- */
-  var prepStroke = function (path) {
-    if (!path || !path.getTotalLength) return 0;
-    var len = path.getTotalLength();
-    path.style.strokeDasharray = String(len);
-    path.style.strokeDashoffset = String(len);
-    return len;
+  /* Lightweight mobile reveals used when GSAP is not loaded --------------- */
+  var cleanupLightReveals = function () {
+    if (lightObserver) {
+      lightObserver.disconnect();
+      lightObserver = null;
+    }
+    section.classList.remove("is-reveal-ready");
+    panels.forEach(function (panel) {
+      panel.classList.remove("is-inview");
+    });
   };
 
-  var prepArcs = function (root) {
-    var paths = root.querySelectorAll(".ss-globe__arc, .ss-connect path");
-    paths.forEach(prepStroke);
-    return paths;
+  var initLightReveals = function () {
+    if (
+      !hasObserver ||
+      !window.matchMedia("(max-width: 960px)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    section.classList.add("is-reveal-ready");
+    lightObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          entry.target.classList.toggle("is-inview", entry.isIntersecting);
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.06 }
+    );
+    panels.forEach(function (panel) {
+      lightObserver.observe(panel);
+    });
   };
 
-  /* Desktop pinned presentation ------------------------------------------- */
-  mm.add(
-    "(min-width: 961px) and (prefers-reduced-motion: no-preference)",
-    function () {
-      section.classList.add("is-enhanced");
+  var initWithGsap = function () {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    cleanupLightReveals();
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
-      var intro = section.querySelector(".ss-intro");
-      var cue = section.querySelector(".ss-cue");
-      var copies = section.querySelectorAll(".ss-panel__copy");
-      var visuals = section.querySelectorAll(".ss-panel__visual");
-      var ambients = section.querySelectorAll(".ss-ambient__layer");
+    var mm = gsap.matchMedia();
 
-      /* Initial states */
-      gsap.set(ambients, { autoAlpha: 0 });
-      gsap.set(ambients[0], { autoAlpha: 1 });
-      gsap.set(panels, { autoAlpha: 0 });
-      copies.forEach(function (copy) {
-        gsap.set(copy.children, { y: 44, autoAlpha: 0, filter: "blur(4px)" });
-      });
-      gsap.set(visuals, { y: 44, scale: 0.96, autoAlpha: 0 });
+    /* Helpers --------------------------------------------------------------- */
+    /* Helpers --------------------------------------------------------------- */
+    var prepStroke = function (path) {
+      if (!path || !path.getTotalLength) return 0;
+      var len = path.getTotalLength();
+      path.style.strokeDasharray = String(len);
+      path.style.strokeDashoffset = String(len);
+      return len;
+    };
 
-      var chartLine = section.querySelector(".ss-chart__line");
-      var chartArea = section.querySelector(".ss-chart__area");
-      var chartTip = section.querySelector(".ss-chart__tip");
-      prepStroke(chartLine);
-      if (chartArea) gsap.set(chartArea, { autoAlpha: 0 });
-      if (chartTip) gsap.set(chartTip, { autoAlpha: 0, transformOrigin: "center" });
+    var prepArcs = function (root) {
+      var paths = root.querySelectorAll(".ss-globe__arc, .ss-connect path");
+      paths.forEach(prepStroke);
+      return paths;
+    };
 
-      var phone = section.querySelector(".ss-phone");
-      if (phone) gsap.set(phone, { x: 36, autoAlpha: 0 });
-      gsap.set(".ss-alloc__fill", { scaleX: 0 });
-      prepArcs(panels[1]);
-      prepArcs(panels[3]);
+    /* Desktop pinned presentation ------------------------------------------- */
+    mm.add(
+      "(min-width: 961px) and (prefers-reduced-motion: no-preference)",
+      function () {
+        section.classList.add("is-enhanced");
 
-      var giftImg = panels[1].querySelector(".ss-photo img");
-      if (giftImg) gsap.set(giftImg, { scale: 1.12 });
-      gsap.set(panels[2].querySelectorAll(".ss-ring"), { scale: 0.86, autoAlpha: 0 });
-      gsap.set(panels[2].querySelectorAll(".ss-chip"), { y: 16, autoAlpha: 0 });
-      gsap.set(panels[3].querySelectorAll(".ss-globe__halo"), {
-        scale: 0.4,
-        autoAlpha: 0,
-        svgOrigin: "335 235"
-      });
+        var intro = section.querySelector(".ss-intro");
+        var cue = section.querySelector(".ss-cue");
+        var copies = section.querySelectorAll(".ss-panel__copy");
+        var visuals = section.querySelectorAll(".ss-panel__visual");
+        var ambients = section.querySelectorAll(".ss-ambient__layer");
 
-      var tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: function () {
-            return "+=" + Math.round(tl.duration() * 330);
-          },
-          pin: true,
-          scrub: 0.65,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: function (self) {
-            syncProgress(self.progress);
+        /* Initial states */
+        gsap.set(ambients, { autoAlpha: 0 });
+        gsap.set(ambients[0], { autoAlpha: 1 });
+        gsap.set(panels, { autoAlpha: 0 });
+        copies.forEach(function (copy) {
+          gsap.set(copy.children, { y: 44, autoAlpha: 0 });
+        });
+        gsap.set(visuals, { y: 44, scale: 0.96, autoAlpha: 0 });
+
+        var chartLine = section.querySelector(".ss-chart__line");
+        var chartArea = section.querySelector(".ss-chart__area");
+        var chartTip = section.querySelector(".ss-chart__tip");
+        prepStroke(chartLine);
+        if (chartArea) gsap.set(chartArea, { autoAlpha: 0 });
+        if (chartTip) gsap.set(chartTip, { autoAlpha: 0, transformOrigin: "center" });
+
+        var phone = section.querySelector(".ss-phone");
+        if (phone) gsap.set(phone, { x: 36, autoAlpha: 0 });
+        gsap.set(".ss-alloc__fill", { scaleX: 0 });
+        prepArcs(panels[1]);
+        prepArcs(panels[3]);
+
+        var giftImg = panels[1].querySelector(".ss-photo img");
+        if (giftImg) gsap.set(giftImg, { scale: 1.12 });
+        gsap.set(panels[2].querySelectorAll(".ss-ring"), { scale: 0.86, autoAlpha: 0 });
+        gsap.set(panels[2].querySelectorAll(".ss-chip"), { y: 16, autoAlpha: 0 });
+        gsap.set(panels[3].querySelectorAll(".ss-globe__halo"), {
+          scale: 0.4,
+          autoAlpha: 0,
+          svgOrigin: "335 235"
+        });
+
+        var tl = gsap.timeline({
+          defaults: { ease: "power2.inOut" },
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: function () {
+              return "+=" + Math.round(tl.duration() * 330);
+            },
+            pin: true,
+            scrub: 0.5,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: function (self) {
+              syncProgress(self.progress);
+            }
           }
-        }
-      });
+        });
 
-      /* Panel in/out builders (reversible via scrub) */
-      var panelIn = function (i, track, span) {
-        var at = track || "+=0";
-        var drift = span || 3;
-        tl.addLabel("svc" + (i + 1), at)
-          .to(panels[i], { autoAlpha: 1, duration: 0.5 }, at)
-          .to(ambients[i], { autoAlpha: 1, duration: 1.1 }, at)
-          .to(
+        /* Panel in/out builders (reversible via scrub) */
+        var panelIn = function (i, track, span) {
+          var at = track || "+=0";
+          var drift = span || 3;
+          tl.addLabel("svc" + (i + 1), at)
+            .to(panels[i], { autoAlpha: 1, duration: 0.5 }, at)
+            .to(ambients[i], { autoAlpha: 1, duration: 1.1 }, at)
+            .to(
+              copies[i].children,
+              {
+                y: 0,
+                autoAlpha: 1,
+                duration: 0.85,
+                stagger: 0.12
+              },
+              at + 0.05
+            )
+            .to(
+              visuals[i],
+              { y: 0, scale: 1, autoAlpha: 1, duration: 1 },
+              at + 0.1
+            )
+            /* Continuous parallax drift across the whole segment, so the
+               presentation keeps moving gently even while "holding". */
+            .fromTo(
+              copies[i],
+              { y: 10 },
+              { y: -10, duration: drift, ease: "none" },
+              at
+            )
+            .fromTo(
+              visuals[i].children,
+              { y: 18 },
+              { y: -18, duration: drift, ease: "none" },
+              at
+            );
+          return at;
+        };
+
+        var panelOut = function (i, at) {
+          tl.to(
             copies[i].children,
             {
-              y: 0,
-              autoAlpha: 1,
-              filter: "blur(0px)",
-              duration: 0.85,
-              stagger: 0.12
+              y: -44,
+              autoAlpha: 0,
+              duration: 0.7,
+              stagger: 0.06
             },
-            at + 0.05
-          )
-          .to(
-            visuals[i],
-            { y: 0, scale: 1, autoAlpha: 1, duration: 1 },
-            at + 0.1
-          )
-          /* Continuous parallax drift across the whole segment, so the
-             presentation keeps moving gently even while "holding". */
-          .fromTo(
-            copies[i],
-            { y: 10 },
-            { y: -10, duration: drift, ease: "none" },
             at
           )
-          .fromTo(
-            visuals[i].children,
-            { y: 18 },
-            { y: -18, duration: drift, ease: "none" },
-            at
-          );
-        return at;
-      };
+            .to(
+              visuals[i],
+              { y: -32, scale: 0.96, autoAlpha: 0, duration: 0.8 },
+              at
+            )
+            .to(panels[i], { autoAlpha: 0, duration: 0.4 }, at + 0.35)
+            .to(ambients[i], { autoAlpha: 0, duration: 0.9 }, at);
+        };
 
-      var panelOut = function (i, at) {
+        /* Intro -> Mutual Funds */
+        tl.addLabel("intro", 0);
+        if (cue) tl.to(cue, { autoAlpha: 0, duration: 0.35 }, 0);
         tl.to(
-          copies[i].children,
-          {
-            y: -44,
-            autoAlpha: 0,
-            filter: "blur(4px)",
-            duration: 0.7,
-            stagger: 0.06
-          },
-          at
+          intro.children,
+          { y: -44, autoAlpha: 0, duration: 0.8, stagger: 0.08 },
+          0.1
+        );
+
+        panelIn(0, 0.95, 3);
+
+        /* Mutual Funds detail: chart draws, allocation bars fill, phone lands */
+        var svc1 = tl.labels.svc1;
+        tl.to(chartLine, { strokeDashoffset: 0, duration: 1.15, ease: "power1.inOut" }, svc1 + 0.35)
+          .to(chartArea, { autoAlpha: 1, duration: 0.8 }, svc1 + 0.9)
+          .to(chartTip, { autoAlpha: 1, scale: 1, duration: 0.3 }, svc1 + 1.45)
+          .to(".ss-alloc__fill", { scaleX: 1, duration: 0.7, stagger: 0.12 }, svc1 + 0.7);
+        if (phone) {
+          tl.to(phone, { x: 0, autoAlpha: 1, duration: 0.9, ease: "power2.out" }, svc1 + 0.8);
+        }
+        tl.to({}, { duration: 0.4 }, svc1 + 1.8); /* reading hold */
+
+        /* Mutual Funds -> GIFT City */
+        var t2 = tl.labels.svc1 + 2.2;
+        panelOut(0, t2);
+        panelIn(1, t2 + 0.45, 3.1);
+        var svc2 = tl.labels.svc2;
+        if (giftImg) {
+          tl.fromTo(
+            giftImg,
+            { scale: 1.12 },
+            { scale: 1.02, duration: 1.8, ease: "none" },
+            svc2 + 0.1
+          );
+        }
+        tl.to(
+          panels[1].querySelectorAll(".ss-connect path"),
+          { strokeDashoffset: 0, duration: 1.3, stagger: 0.18, ease: "power1.inOut" },
+          svc2 + 0.55
+        );
+        tl.to({}, { duration: 0.4 }, svc2 + 1.9);
+
+        /* GIFT City -> Insurance */
+        var t3 = svc2 + 2.3;
+        panelOut(1, t3);
+        panelIn(2, t3 + 0.45, 2.95);
+        var svc3 = tl.labels.svc3;
+        tl.to(
+          panels[2].querySelectorAll(".ss-ring"),
+          { scale: 1, autoAlpha: 1, duration: 1, stagger: 0.15, ease: "power2.out" },
+          svc3 + 0.35
+        ).to(
+          panels[2].querySelectorAll(".ss-chip"),
+          { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.16 },
+          svc3 + 0.85
+        );
+        tl.to({}, { duration: 0.4 }, svc3 + 1.75);
+
+        /* Insurance -> NRI Corner */
+        var t4 = svc3 + 2.15;
+        panelOut(2, t4);
+        panelIn(3, t4 + 0.45, 2.8);
+        var svc4 = tl.labels.svc4;
+        tl.to(
+          panels[3].querySelectorAll(".ss-globe__arc"),
+          { strokeDashoffset: 0, duration: 1.5, stagger: 0.2, ease: "power1.inOut" },
+          svc4 + 0.5
         )
           .to(
-            visuals[i],
-            { y: -32, scale: 0.96, autoAlpha: 0, duration: 0.8 },
-            at
-          )
-          .to(panels[i], { autoAlpha: 0, duration: 0.4 }, at + 0.35)
-          .to(ambients[i], { autoAlpha: 0, duration: 0.9 }, at);
-      };
-
-      /* Intro -> Mutual Funds */
-      tl.addLabel("intro", 0);
-      if (cue) tl.to(cue, { autoAlpha: 0, duration: 0.35 }, 0);
-      tl.to(
-        intro.children,
-        { y: -44, autoAlpha: 0, filter: "blur(4px)", duration: 0.8, stagger: 0.08 },
-        0.1
-      );
-
-      panelIn(0, 0.95, 3);
-
-      /* Mutual Funds detail: chart draws, allocation bars fill, phone lands */
-      var svc1 = tl.labels.svc1;
-      tl.to(chartLine, { strokeDashoffset: 0, duration: 1.15, ease: "power1.inOut" }, svc1 + 0.35)
-        .to(chartArea, { autoAlpha: 1, duration: 0.8 }, svc1 + 0.9)
-        .to(chartTip, { autoAlpha: 1, scale: 1, duration: 0.3 }, svc1 + 1.45)
-        .to(".ss-alloc__fill", { scaleX: 1, duration: 0.7, stagger: 0.12 }, svc1 + 0.7);
-      if (phone) {
-        tl.to(phone, { x: 0, autoAlpha: 1, duration: 0.9, ease: "power2.out" }, svc1 + 0.8);
-      }
-      tl.to({}, { duration: 0.4 }, svc1 + 1.8); /* reading hold */
-
-      /* Mutual Funds -> GIFT City */
-      var t2 = tl.labels.svc1 + 2.2;
-      panelOut(0, t2);
-      panelIn(1, t2 + 0.45, 3.1);
-      var svc2 = tl.labels.svc2;
-      if (giftImg) {
-        tl.fromTo(
-          giftImg,
-          { scale: 1.12 },
-          { scale: 1.02, duration: 1.8, ease: "none" },
-          svc2 + 0.1
-        );
-      }
-      tl.to(
-        panels[1].querySelectorAll(".ss-connect path"),
-        { strokeDashoffset: 0, duration: 1.3, stagger: 0.18, ease: "power1.inOut" },
-        svc2 + 0.55
-      );
-      tl.to({}, { duration: 0.4 }, svc2 + 1.9);
-
-      /* GIFT City -> Insurance */
-      var t3 = svc2 + 2.3;
-      panelOut(1, t3);
-      panelIn(2, t3 + 0.45, 2.95);
-      var svc3 = tl.labels.svc3;
-      tl.to(
-        panels[2].querySelectorAll(".ss-ring"),
-        { scale: 1, autoAlpha: 1, duration: 1, stagger: 0.15, ease: "power2.out" },
-        svc3 + 0.35
-      ).to(
-        panels[2].querySelectorAll(".ss-chip"),
-        { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.16 },
-        svc3 + 0.85
-      );
-      tl.to({}, { duration: 0.4 }, svc3 + 1.75);
-
-      /* Insurance -> NRI Corner */
-      var t4 = svc3 + 2.15;
-      panelOut(2, t4);
-      panelIn(3, t4 + 0.45, 2.8);
-      var svc4 = tl.labels.svc4;
-      tl.to(
-        panels[3].querySelectorAll(".ss-globe__arc"),
-        { strokeDashoffset: 0, duration: 1.5, stagger: 0.2, ease: "power1.inOut" },
-        svc4 + 0.5
-      )
-        .to(
-          panels[3].querySelectorAll(".ss-globe__halo"),
-          {
-            scale: 1,
-            autoAlpha: 1,
-            duration: 0.8,
-            ease: "power2.out",
-            svgOrigin: "335 235"
-          },
-          svc4 + 1.5
-        )
-        .to(
-          ".ss-globe",
-          { rotation: 2, transformOrigin: "50% 50%", duration: 2, ease: "none" },
-          svc4 + 0.4
-        );
-      tl.to({}, { duration: 0.6 }, svc4 + 2.2); /* final hold, then release */
-
-      tl.set(intro, { visibility: "hidden" }, 1.9);
-
-      /* Progress indicator sync + click-to-scroll */
-      var starts = [tl.labels.svc1, tl.labels.svc2, tl.labels.svc3, tl.labels.svc4];
-      var total = tl.duration();
-      var activeIndex = -1;
-
-      function syncProgress(progress) {
-        var time = progress * total;
-        var idx = -1;
-        for (var i = 0; i < starts.length; i++) {
-          if (time >= starts[i] - 0.2) idx = i;
-        }
-        if (idx !== activeIndex) {
-          activeIndex = idx;
-          progressButtons.forEach(function (btn, i) {
-            if (i === idx) btn.setAttribute("aria-current", "true");
-            else btn.removeAttribute("aria-current");
-          });
-        }
-        if (progressFill) {
-          var span = idx < 0 ? 0 : (time - starts[0]) / (total - starts[0] || 1);
-          progressFill.style.transform =
-            "scaleX(" + Math.max(0, Math.min(1, span)).toFixed(4) + ")";
-        }
-      }
-
-      var onProgressClick = function (event) {
-        var i = parseInt(event.currentTarget.getAttribute("data-goto"), 10);
-        if (isNaN(i) || !starts[i] && i !== 0) return;
-        var st = tl.scrollTrigger;
-        if (!st) return;
-        var target =
-          st.start + ((starts[i] + 0.9) / total) * (st.end - st.start);
-        window.scrollTo({ top: target, behavior: "smooth" });
-      };
-
-      progressButtons.forEach(function (btn) {
-        btn.addEventListener("click", onProgressClick);
-      });
-
-      /* Cleanup (matchMedia revert) */
-      return function () {
-        progressButtons.forEach(function (btn) {
-          btn.removeEventListener("click", onProgressClick);
-        });
-        section.classList.remove("is-enhanced");
-        gsap.set([panels, copies, visuals], { clearProps: "all" });
-        gsap.set(intro, { clearProps: "all" });
-        section
-          .querySelectorAll(
-            ".ss-chart__line, .ss-globe__arc, .ss-connect path"
-          )
-          .forEach(function (path) {
-            path.style.strokeDasharray = "";
-            path.style.strokeDashoffset = "";
-          });
-      };
-    }
-  );
-
-  /* Mobile / tablet: light reversible reveals, no pinning ------------------ */
-  mm.add(
-    "(max-width: 960px) and (prefers-reduced-motion: no-preference)",
-    function () {
-      var tweens = [];
-
-      panels.forEach(function (panel) {
-        var bits = panel.querySelectorAll(
-          ".ss-panel__copy > *, .ss-panel__visual"
-        );
-        tweens.push(
-          gsap.fromTo(
-            bits,
-            { y: 34, autoAlpha: 0 },
+            panels[3].querySelectorAll(".ss-globe__halo"),
             {
-              y: 0,
+              scale: 1,
               autoAlpha: 1,
-              duration: 0.85,
-              stagger: 0.09,
+              duration: 0.8,
               ease: "power2.out",
-              scrollTrigger: {
-                trigger: panel,
-                start: "top 82%",
-                toggleActions: "play none none reverse"
-              }
-            }
+              svgOrigin: "335 235"
+            },
+            svc4 + 1.5
           )
-        );
-      });
+          .to(
+            ".ss-globe",
+            { rotation: 2, transformOrigin: "50% 50%", duration: 2, ease: "none" },
+            svc4 + 0.4
+          );
+        tl.to({}, { duration: 0.6 }, svc4 + 2.2); /* final hold, then release */
 
-      return function () {
-        tweens.forEach(function (tw) {
-          if (tw.scrollTrigger) tw.scrollTrigger.kill();
-          tw.kill();
-        });
-        gsap.set(section.querySelectorAll(".ss-panel *"), {
-          clearProps: "all"
-        });
-      };
-    }
-  );
+        tl.set(intro, { visibility: "hidden" }, 1.9);
 
-  /* Refresh after assets settle -------------------------------------------- */
-  var refresh = function () {
-    ScrollTrigger.refresh();
+        /* Progress indicator sync + click-to-scroll */
+        var starts = [tl.labels.svc1, tl.labels.svc2, tl.labels.svc3, tl.labels.svc4];
+        var total = tl.duration();
+        var activeIndex = -1;
+
+        function syncProgress(progress) {
+          var time = progress * total;
+          var idx = -1;
+          for (var i = 0; i < starts.length; i++) {
+            if (time >= starts[i] - 0.2) idx = i;
+          }
+          if (idx !== activeIndex) {
+            activeIndex = idx;
+            progressButtons.forEach(function (btn, i) {
+              if (i === idx) btn.setAttribute("aria-current", "true");
+              else btn.removeAttribute("aria-current");
+            });
+          }
+          if (progressFill) {
+            var span = idx < 0 ? 0 : (time - starts[0]) / (total - starts[0] || 1);
+            progressFill.style.transform =
+              "scaleX(" + Math.max(0, Math.min(1, span)).toFixed(4) + ")";
+          }
+        }
+
+        var onProgressClick = function (event) {
+          var i = parseInt(event.currentTarget.getAttribute("data-goto"), 10);
+          if (isNaN(i) || !starts[i] && i !== 0) return;
+          var st = tl.scrollTrigger;
+          if (!st) return;
+          var target =
+            st.start + ((starts[i] + 0.9) / total) * (st.end - st.start);
+          window.scrollTo({ top: target, behavior: "smooth" });
+        };
+
+        progressButtons.forEach(function (btn) {
+          btn.addEventListener("click", onProgressClick);
+        });
+
+        /* Cleanup (matchMedia revert) */
+        return function () {
+          progressButtons.forEach(function (btn) {
+            btn.removeEventListener("click", onProgressClick);
+          });
+          section.classList.remove("is-enhanced");
+          gsap.set([panels, copies, visuals], { clearProps: "all" });
+          gsap.set(intro, { clearProps: "all" });
+          section
+            .querySelectorAll(
+              ".ss-chart__line, .ss-globe__arc, .ss-connect path"
+            )
+            .forEach(function (path) {
+              path.style.strokeDasharray = "";
+              path.style.strokeDashoffset = "";
+            });
+        };
+      }
+    );
+
+    /* Mobile / tablet: light reversible reveals, no pinning ------------------ */
+    mm.add(
+      "(max-width: 960px) and (prefers-reduced-motion: no-preference)",
+      function () {
+        var tweens = [];
+
+        panels.forEach(function (panel) {
+          var bits = panel.querySelectorAll(
+            ".ss-panel__copy > *, .ss-panel__visual"
+          );
+          tweens.push(
+            gsap.fromTo(
+              bits,
+              { y: 34, autoAlpha: 0 },
+              {
+                y: 0,
+                autoAlpha: 1,
+                duration: 0.85,
+                stagger: 0.09,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: panel,
+                  start: "top 82%",
+                  toggleActions: "play none none reverse"
+                }
+              }
+            )
+          );
+        });
+
+        return function () {
+          tweens.forEach(function (tw) {
+            if (tw.scrollTrigger) tw.scrollTrigger.kill();
+            tw.kill();
+          });
+          gsap.set(section.querySelectorAll(".ss-panel *"), {
+            clearProps: "all"
+          });
+        };
+      }
+    );
+
+    /* Refresh after assets settle (debounced so multiple image loads only
+       trigger one layout recalculation) -------------------------------------- */
+    var refreshTimer = null;
+    var refresh = function () {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(function () {
+        ScrollTrigger.refresh();
+      }, 120);
+    };
+    if (document.readyState === "complete") refresh();
+    else window.addEventListener("load", refresh, { once: true });
+    section.querySelectorAll("img").forEach(function (img) {
+      if (!img.complete) {
+        img.addEventListener("load", refresh, { once: true });
+      }
+    });
   };
-  if (document.readyState === "complete") refresh();
-  else window.addEventListener("load", refresh, { once: true });
-  section.querySelectorAll("img").forEach(function (img) {
-    if (!img.complete) {
-      img.addEventListener("load", refresh, { once: true });
-    }
-  });
+
+  if (window.gsap && window.ScrollTrigger) {
+    initWithGsap();
+  } else {
+    initLightReveals();
+    document.addEventListener("ags:gsap-ready", initWithGsap, { once: true });
+  }
 })();

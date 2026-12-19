@@ -219,6 +219,36 @@
   }
 }
 
+/* Lightweight mobile reveals used when GSAP isn't loaded ------------------- */
+
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .testi-wall.is-reveal-ready .tw-centre > *,
+  .testi-wall.is-reveal-ready .tw-card {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 28px, 0);
+    transition: opacity 700ms var(--ease), transform 700ms var(--ease),
+      visibility 0s linear 700ms;
+  }
+
+  .testi-wall.is-reveal-ready .tw-centre.is-inview > *,
+  .testi-wall.is-reveal-ready .tw-card.is-inview {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 700ms var(--ease), transform 700ms var(--ease),
+      visibility 0s linear 0s;
+  }
+
+  .testi-wall.is-reveal-ready .tw-centre.is-inview > *:nth-child(2) {
+    transition-delay: 90ms;
+  }
+
+  .testi-wall.is-reveal-ready .tw-centre.is-inview > *:nth-child(3) {
+    transition-delay: 180ms;
+  }
+}
+
 /* Reduced motion / print: clean static presentation ------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .testi-wall.is-enhanced .tw-stage {

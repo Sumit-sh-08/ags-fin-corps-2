@@ -134,9 +134,11 @@ All images live in **`assets/`** (only images, as requested):
 - `assets/img/og-image.jpg` — 1200 × 630 social sharing image
 - `assets/a_clean_high_resolution_minimalist_corporate_log.png` — original supplied logo
 
-All favicon and app-icon files are generated from `logo-mark.png` with `python3 scripts/make-favicons.py` (requires Pillow). Re-run that script after replacing the logo, then bump the `?v=` query string on the icon links in each page head so browsers fetch the new icon.
+All favicon and app-icon files are generated from `logo-mark.png` with `python3 scripts/make-favicons.py` (requires Pillow). Re-run that script after replacing the logo.
 
-Keep the same file names if you replace images, or update the paths in HTML. Use WebP/PNG for logos, keep photographs near 1600–2000 px wide, and include `width`/`height` attributes to prevent layout shifts.
+After editing any CSS, JavaScript or image asset, run `python3 scripts/version-assets.py` to refresh the `?v=` content hashes in every HTML and CSS reference so browsers pick up the new file immediately.
+
+Keep the same file names if you replace images, or update the paths in HTML. Use AVIF/WebP for photographs, keep photographs near 1600–2000 px wide, and include `width`/`height` attributes to prevent layout shifts.
 
 ---
 
@@ -217,9 +219,10 @@ Already included:
 - No frameworks, no jQuery, no web fonts, no third-party embeds.
 - One small CSS/JS payload of local, cached files.
 - JS is deferred; the page is fully readable before scripts run.
-- Images are WebP/optimised, width/height are set, below-fold images are lazy-loaded.
-- Animations use only opacity/transform and respect `prefers-reduced-motion`.
-- Sticky header scroll handling is throttled with `requestAnimationFrame`.
+- Photographs and hero art are served as AVIF/WebP; LCP images are preloaded with `fetchpriority="high"`, width/height are set, and below-fold images are lazy-loaded.
+- GSAP + ScrollTrigger load only on desktop where the pinned homepage sections run; phones use lightweight CSS + IntersectionObserver reveals and skip the animation library.
+- Animations use only opacity/transform and respect `prefers-reduced-motion`; offscreen hero canvas/slideshow work pauses and `backdrop-filter` is avoided on scrolling surfaces.
+- Sticky header, scroll progress, tilt cards and magnetic buttons are throttled with `requestAnimationFrame` and passive listeners.
 
 **Security**
 

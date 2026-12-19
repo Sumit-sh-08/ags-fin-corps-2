@@ -80,7 +80,9 @@ def main() -> None:
     # Vector entry point that embeds the real logo, so browsers that prefer
     # SVG favicons also show the tree mark.
     png = io.BytesIO()
-    compose(logo, 128, 0.84).save(png, format="PNG", optimize=True)
+    compose(logo, 128, 0.84).quantize(
+        colors=64, method=Image.FASTOCTREE
+    ).save(png, format="PNG", optimize=True)
     payload = base64.b64encode(png.getvalue()).decode("ascii")
     (IMG / "favicon.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" '

@@ -70,7 +70,7 @@ def build_versions() -> dict[str, str]:
 
 
 def version_html(versions: dict[str, str]) -> None:
-    attr_re = re.compile(r'(?P<attr>\b(?:href|src))=(?P<q>["\'])(?P<url>[^"\']+)(?P=q)')
+    attr_re = re.compile(r'(?P<attr>\b(?:href|src|data-gsap|data-scrolltrigger))=(?P<q>["\'])(?P<url>[^"\']+)(?P=q)')
     for html_file in sorted(ROOT.glob("*.html")):
         text = html_file.read_text(encoding="utf-8")
         changed = False

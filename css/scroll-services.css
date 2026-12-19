@@ -754,6 +754,44 @@
   .ss-chip--life { left: 0; }
 }
 
+/* Lightweight mobile reveals used when GSAP isn't loaded ------------------- */
+
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .scroll-services.is-reveal-ready .ss-panel__copy > *,
+  .scroll-services.is-reveal-ready .ss-panel__visual {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 34px, 0);
+    transition: opacity 750ms var(--ease), transform 750ms var(--ease),
+      visibility 0s linear 750ms;
+  }
+
+  .scroll-services.is-reveal-ready .ss-panel.is-inview .ss-panel__copy > *,
+  .scroll-services.is-reveal-ready .ss-panel.is-inview .ss-panel__visual {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 750ms var(--ease), transform 750ms var(--ease),
+      visibility 0s linear 0s;
+  }
+
+  .scroll-services.is-reveal-ready .ss-panel.is-inview .ss-panel__copy > *:nth-child(2) {
+    transition-delay: 80ms;
+  }
+
+  .scroll-services.is-reveal-ready .ss-panel.is-inview .ss-panel__copy > *:nth-child(3) {
+    transition-delay: 160ms;
+  }
+
+  .scroll-services.is-reveal-ready .ss-panel.is-inview .ss-panel__copy > *:nth-child(4) {
+    transition-delay: 240ms;
+  }
+
+  .scroll-services.is-reveal-ready .ss-panel.is-inview .ss-panel__copy > *:nth-child(5) {
+    transition-delay: 320ms;
+  }
+}
+
 /* Reduced motion / print: clean static presentation ------------------------- */
 
 @media (prefers-reduced-motion: reduce) {

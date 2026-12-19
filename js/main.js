@@ -19,6 +19,9 @@
     "(hover: hover) and (pointer: fine)"
   ).matches;
   var hasObserver = "IntersectionObserver" in window;
+  var saveData = !!(
+    navigator.connection && navigator.connection.saveData
+  );
 
   /* Sticky header + scroll progress -------------------------------------- */
   var header = doc.querySelector("[data-header]");
@@ -41,15 +44,27 @@
     progressFill = fill;
   };
 
+  var scrollMax = 0;
+  var headerScrolled = false;
+
+  var measureScroll = function () {
+    var el = doc.documentElement;
+    scrollMax = Math.max(0, el.scrollHeight - el.clientHeight);
+  };
+
   var syncScrollState = function () {
+    var y = window.scrollY || window.pageYOffset || 0;
+
     if (header) {
-      header.classList.toggle("is-scrolled", window.scrollY > 8);
+      var scrolled = y > 8;
+      if (scrolled !== headerScrolled) {
+        header.classList.toggle("is-scrolled", scrolled);
+        headerScrolled = scrolled;
+      }
     }
 
     if (progressFill) {
-      var el = doc.documentElement;
-      var max = el.scrollHeight - el.clientHeight;
-      var ratio = max > 0 ? window.scrollY / max : 0;
+      var ratio = scrollMax > 0 ? y / scrollMax : 0;
       progressFill.style.setProperty(
         "--p",
         String(ratio < 0 ? 0 : ratio > 1 ? 1 : ratio)
@@ -71,9 +86,33 @@
       });
     };
 
+    var onResize = function () {
+      measureScroll();
+      onScroll();
+    };
+
+    measureScroll();
     syncScrollState();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener(
+      "load",
+      function () {
+        measureScroll();
+        syncScrollState();
+      },
+      { once: true }
+    );
+
+    /* Keep the cached document height fresh when content expands/collapses
+       (FAQ items, fonts, images) without reading layout on every scroll frame. */
+    if ("ResizeObserver" in window) {
+      var bodyObserver = new ResizeObserver(function () {
+        measureScroll();
+        syncScrollState();
+      });
+      bodyObserver.observe(doc.body);
+    }
   }
 
   /* Mobile navigation ----------------------------------------------------- */
@@ -178,7 +217,7 @@
 
   /* Ambient hero canvas: slow-rising wealth motes -------------------------- */
   var initHeroCanvas = function () {
-    if (reducedMotion) return;
+    if (reducedMotion || saveData) return;
 
     var hero = doc.querySelector(".hero");
     if (!hero) return;
@@ -195,10 +234,10 @@
     }
 
     var palette = [
-      [198, 160, 71],
-      [198, 160, 71],
-      [166, 124, 44],
-      [23, 70, 44]
+      "198,160,71",
+      "198,160,71",
+      "166,124,44",
+      "23,70,44"
     ];
 
     var width = 0;
@@ -207,9 +246,10 @@
     var frameId = null;
     var visible = true;
     var queuedResize = false;
+    var lastFrame = 0;
 
     var makeMote = function (anywhere) {
-      var color = palette[Math.floor(Math.random() * palette.length)];
+      var rgb = palette[Math.floor(Math.random() * palette.length)];
       return {
         x: Math.random() * width,
         y: anywhere ? Math.random() * height : height + 12,
@@ -218,19 +258,22 @@
         drift: (Math.random() - 0.5) * 0.16,
         phase: Math.random() * Math.PI * 2,
         alpha: 0.1 + Math.random() * 0.2,
-        color: color
+        rgb: rgb
       };
     };
 
     var seed = function () {
-      var count = Math.min(60, Math.max(24, Math.round((width * height) / 27000)));
+      var count = Math.min(
+        36,
+        Math.max(16, Math.round((width * height) / 40000))
+      );
       motes = [];
       for (var i = 0; i < count; i += 1) motes.push(makeMote(true));
     };
 
     var resize = function () {
       var rect = hero.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
@@ -244,15 +287,25 @@
       seed();
     };
 
-    var draw = function () {
+    /* Capped at ~30fps with time-based movement: the motes stay smooth
+       while using a fraction of the CPU/battery of a 60fps canvas. */
+    var draw = function (now) {
+      frameId = window.requestAnimationFrame(draw);
+
+      if (!lastFrame) lastFrame = now - 33;
+      var elapsed = Math.min(50, now - lastFrame);
+      if (elapsed < 32) return;
+      lastFrame = now;
+      var step = elapsed / 16.667;
+
       ctx.clearRect(0, 0, width, height);
 
       for (var i = 0; i < motes.length; i += 1) {
         var mote = motes[i];
 
-        mote.y -= mote.vy;
-        mote.phase += 0.007;
-        mote.x += mote.drift + Math.sin(mote.phase) * 0.13;
+        mote.y -= mote.vy * step;
+        mote.phase += 0.007 * step;
+        mote.x += (mote.drift + Math.sin(mote.phase) * 0.13) * step;
 
         if (mote.y < -14 || mote.x < -16 || mote.x > width + 16) {
           motes[i] = makeMote(false);
@@ -261,27 +314,28 @@
 
         var alpha =
           mote.alpha * (0.6 + 0.4 * Math.sin(mote.phase * 1.7));
-        var rgb =
-          mote.color[0] + "," + mote.color[1] + "," + mote.color[2];
 
         if (mote.r > 1.7) {
+          ctx.globalAlpha = alpha * 0.22;
+          ctx.fillStyle = "rgb(" + mote.rgb + ")";
           ctx.beginPath();
-          ctx.fillStyle = "rgba(" + rgb + "," + (alpha * 0.22).toFixed(3) + ")";
           ctx.arc(mote.x, mote.y, mote.r * 3.2, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgb(" + mote.rgb + ")";
         ctx.beginPath();
-        ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
         ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      frameId = window.requestAnimationFrame(draw);
+      ctx.globalAlpha = 1;
     };
 
     var start = function () {
       if (frameId === null && visible && !doc.hidden) {
+        lastFrame = 0;
         frameId = window.requestAnimationFrame(draw);
       }
     };
@@ -318,6 +372,7 @@
       var heroObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           visible = entry.isIntersecting;
+          hero.classList.toggle("is-offscreen", !visible);
           if (visible) start();
           else stop();
         });
@@ -335,22 +390,48 @@
     );
 
     cards.forEach(function (card) {
+      var frameId = null;
+      var pointerX = 0;
+      var pointerY = 0;
+
+      var apply = function () {
+        frameId = null;
+        var rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        var px = (pointerX - rect.left) / rect.width;
+        var py = (pointerY - rect.top) / rect.height;
+
+        card.style.setProperty("--rx", ((0.5 - py) * 6).toFixed(2) + "deg");
+        card.style.setProperty("--ry", ((px - 0.5) * 6).toFixed(2) + "deg");
+        card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      };
+
+      card.addEventListener(
+        "pointerenter",
+        function () {
+          card.classList.add("is-tilting");
+        },
+        { passive: true }
+      );
+
       card.addEventListener(
         "pointermove",
         function (event) {
-          var rect = card.getBoundingClientRect();
-          var px = (event.clientX - rect.left) / rect.width;
-          var py = (event.clientY - rect.top) / rect.height;
-
-          card.style.setProperty("--rx", ((0.5 - py) * 6).toFixed(2) + "deg");
-          card.style.setProperty("--ry", ((px - 0.5) * 6).toFixed(2) + "deg");
-          card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
-          card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          if (frameId === null) frameId = window.requestAnimationFrame(apply);
         },
         { passive: true }
       );
 
       card.addEventListener("pointerleave", function () {
+        if (frameId !== null) {
+          window.cancelAnimationFrame(frameId);
+          frameId = null;
+        }
+        card.classList.remove("is-tilting");
         card.style.setProperty("--rx", "0deg");
         card.style.setProperty("--ry", "0deg");
         card.style.setProperty("--mx", "50%");
@@ -370,79 +451,60 @@
     buttons.forEach(function (button) {
       button.classList.add("is-magnetic");
 
+      var frameId = null;
+      var pointerX = 0;
+      var pointerY = 0;
+      var rect = null;
+
+      var apply = function () {
+        frameId = null;
+        if (!rect || !rect.width || !rect.height) return;
+        var px = (pointerX - rect.left) / rect.width - 0.5;
+        var py = (pointerY - rect.top) / rect.height - 0.5;
+
+        button.style.transform =
+          "translate3d(" +
+          (px * 14).toFixed(1) +
+          "px, " +
+          (py * 10 - 2).toFixed(1) +
+          "px, 0)";
+      };
+
+      button.addEventListener(
+        "pointerenter",
+        function () {
+          rect = button.getBoundingClientRect();
+          button.classList.remove("is-magnetic-reset");
+        },
+        { passive: true }
+      );
+
       button.addEventListener(
         "pointermove",
         function (event) {
-          var rect = button.getBoundingClientRect();
-          var px = (event.clientX - rect.left) / rect.width - 0.5;
-          var py = (event.clientY - rect.top) / rect.height - 0.5;
-
-          button.style.transform =
-            "translate(" +
-            (px * 14).toFixed(1) +
-            "px, " +
-            (py * 10 - 2).toFixed(1) +
-            "px)";
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          if (frameId === null) frameId = window.requestAnimationFrame(apply);
         },
         { passive: true }
       );
 
       button.addEventListener("pointerleave", function () {
+        if (frameId !== null) {
+          window.cancelAnimationFrame(frameId);
+          frameId = null;
+        }
+        rect = null;
+        button.classList.add("is-magnetic-reset");
         button.style.transform = "";
       });
+
+      button.addEventListener("transitionend", function (event) {
+        if (event.propertyName === "transform") {
+          button.classList.remove("is-magnetic-reset");
+        }
+      });
     });
-  };
-
-  /* Hero depth: panel tilt from the pointer, parallax on scroll ------------ */
-  var initHeroDepth = function () {
-    var panel = doc.querySelector(".hero-panel");
-    if (!panel) return;
-
-    if (finePointer && !reducedMotion) {
-      var visual = doc.querySelector(".hero__visual");
-
-      if (visual) {
-        visual.addEventListener(
-          "pointermove",
-          function (event) {
-            var rect = visual.getBoundingClientRect();
-            var px = (event.clientX - rect.left) / rect.width;
-            var py = (event.clientY - rect.top) / rect.height;
-
-            panel.style.setProperty("--rx", ((0.5 - py) * 4.5).toFixed(2) + "deg");
-            panel.style.setProperty("--ry", ((px - 0.5) * 5.5).toFixed(2) + "deg");
-          },
-          { passive: true }
-        );
-
-        visual.addEventListener("pointerleave", function () {
-          panel.style.setProperty("--rx", "0deg");
-          panel.style.setProperty("--ry", "0deg");
-        });
-      }
-    }
-
-    if (reducedMotion) return;
-
-    var parallaxQueued = false;
-
-    var applyParallax = function () {
-      var offset = Math.min(72, window.scrollY * 0.07);
-      panel.style.setProperty("--py", offset.toFixed(1) + "px");
-      parallaxQueued = false;
-    };
-
-    window.addEventListener(
-      "scroll",
-      function () {
-        if (parallaxQueued) return;
-        parallaxQueued = true;
-        window.requestAnimationFrame(applyParallax);
-      },
-      { passive: true }
-    );
-
-    applyParallax();
   };
 
   /* Animated counters ------------------------------------------------------ */
@@ -504,6 +566,5 @@
   initHeroCanvas();
   initTiltCards();
   initMagneticButtons();
-  initHeroDepth();
   initCounters();
 })();

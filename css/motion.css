@@ -11,25 +11,6 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Page entrance
-   -------------------------------------------------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  body {
-    animation: page-in 560ms ease both;
-  }
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* --------------------------------------------------------------------------
    Scroll progress rail
    -------------------------------------------------------------------------- */
 
@@ -61,35 +42,18 @@
   will-change: transform;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .scroll-progress__bar {
-    animation: progress-shimmer 4.5s linear infinite;
-  }
-}
-
-@keyframes progress-shimmer {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 220% 50%;
-  }
-}
-
 /* --------------------------------------------------------------------------
-   Header: frosted glass on scroll + nav hover pill
+   Header: solid frosted-look surface on scroll + nav hover pill
    -------------------------------------------------------------------------- */
 
 .site-header {
-  transition: background-color 380ms var(--ease),
-    backdrop-filter 380ms var(--ease), border-color var(--speed) var(--ease),
+  transition: background-color 260ms var(--ease),
+    border-color var(--speed) var(--ease),
     box-shadow var(--speed) var(--ease);
 }
 
 .site-header.is-scrolled {
-  background: rgba(247, 243, 233, 0.82);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
+  background: rgba(247, 243, 233, 0.97);
 }
 
 .nav__link::before {
@@ -128,6 +92,13 @@
   pointer-events: none;
 }
 
+/* Pause the hero slideshow while the hero is scrolled out of view */
+.hero.is-offscreen .hero__slide,
+.hero.is-offscreen .hero__slide img,
+.hero.is-offscreen .hero__caption-item {
+  animation-play-state: paused;
+}
+
 /* Hero background showcase: looping Mutual Funds / GIFT City / Insurance
    visuals with a slow zoom-out (Ken Burns) and crossfades, in place of the
    former right-hand panel. Cream shade keeps the headline readable. */
@@ -154,7 +125,6 @@
   object-position: center right;
   animation: hero-zoom 18s linear infinite;
   will-change: transform;
-  filter: saturate(0.94);
 }
 
 .hero__slide--2,
@@ -209,9 +179,7 @@
   height: 76px;
   border: 1px solid rgba(212, 175, 55, 0.5);
   border-radius: 14px;
-  background: rgba(6, 17, 12, 0.82);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(6, 17, 12, 0.93);
   box-shadow: 0 22px 40px -18px rgba(6, 17, 12, 0.55);
   pointer-events: none;
 }
@@ -351,6 +319,16 @@
     rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
   transition: transform 480ms var(--ease),
     border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
+}
+
+/* While the pointer is over a card, drop the transform transition so the
+   tilt follows the cursor directly instead of lagging behind it. */
+.service-card.is-tilting,
+.value-card.is-tilting,
+.fee-card.is-tilting,
+.audience-card.is-tilting {
+  transition: border-color var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease);
   will-change: transform;
 }
 
@@ -448,7 +426,13 @@
 
 .btn.is-magnetic {
   will-change: transform;
-  transition: transform 420ms var(--ease),
+  transition: background-color var(--speed) var(--ease),
+    border-color var(--speed) var(--ease), color var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease);
+}
+
+.btn.is-magnetic-reset {
+  transition: transform 320ms var(--ease),
     background-color var(--speed) var(--ease),
     border-color var(--speed) var(--ease), color var(--speed) var(--ease),
     box-shadow var(--speed) var(--ease);
@@ -532,22 +516,6 @@
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .stats-band::before {
-    animation: band-sheen 9s ease-in-out infinite;
-  }
-}
-
-@keyframes band-sheen {
-  0%,
-  100% {
-    background-position: 130% 0;
-  }
-  50% {
-    background-position: -30% 0;
-  }
-}
-
 .stats-band__grid {
   position: relative;
   display: grid;
@@ -612,6 +580,7 @@
       #a97f1f 100%
     );
     background-size: 220% 100%;
+    background-position: 50% 0;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -621,18 +590,6 @@
   .stat__num .stat__suffix {
     color: var(--gold);
     -webkit-text-fill-color: var(--gold);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stat__num {
-    animation: stat-shine 7s linear infinite;
-  }
-}
-
-@keyframes stat-shine {
-  to {
-    background-position: -220% 0;
   }
 }
 
