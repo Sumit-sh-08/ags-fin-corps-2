@@ -230,6 +230,53 @@
     else window.addEventListener("load", refresh, { once: true });
   };
 
+  /* Trust counters: 2,000 -> 5,000 count-up when the heading arrives ------ */
+  var initTrustCounters = function () {
+    var counters = section.querySelectorAll("[data-trust-count]");
+    if (!counters.length) return;
+
+    var reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduced || !hasObserver) return; /* HTML already shows the final */
+
+    var formatCount = function (node, value) {
+      var plain = node.getAttribute("data-format") === "plain";
+      var number = plain ? String(value) : value.toLocaleString("en-IN");
+      return number + (node.getAttribute("data-suffix") || "");
+    };
+
+    var animate = function (node) {
+      var startTime = null;
+      var duration = 1600;
+      var tick = function (now) {
+        if (startTime === null) startTime = now;
+        var progress = Math.min(1, (now - startTime) / duration);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        var value = Math.round(2000 + 3000 * eased);
+        node.textContent = formatCount(node, value);
+        if (progress < 1) window.requestAnimationFrame(tick);
+      };
+      window.requestAnimationFrame(tick);
+    };
+
+    var trustObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          animate(entry.target);
+          trustObserver.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    counters.forEach(function (node) {
+      trustObserver.observe(node);
+    });
+  };
+  initTrustCounters();
+
   /* Mobile marquee (<=767px): accessible label + touch drag --------------- */
   var mobileQuery = window.matchMedia("(max-width: 767px)");
   var mobileTitle = section.querySelector("#testi-title-mobile");
