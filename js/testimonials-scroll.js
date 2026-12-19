@@ -300,6 +300,19 @@
     var rows = section.querySelectorAll(".twm-row");
     if (!rows.length) return;
 
+    /* Pause the CSS marquee while the section is off screen. */
+    if (hasObserver) {
+      var marqueeObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            section.classList.toggle("is-offscreen", !entry.isIntersecting);
+          });
+        },
+        { threshold: 0 }
+      );
+      marqueeObserver.observe(section);
+    }
+
     var drag = null;
 
     var endDrag = function () {

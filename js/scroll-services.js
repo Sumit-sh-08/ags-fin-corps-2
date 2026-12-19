@@ -175,6 +175,7 @@
         document.hidden ||
         !mobileQuery.matches ||
         reducedQuery.matches ||
+        document.documentElement.classList.contains("is-navigating") ||
         Date.now() - lastInteract < 2500
       ) {
         return;

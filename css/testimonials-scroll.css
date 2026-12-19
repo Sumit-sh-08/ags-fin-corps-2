@@ -310,6 +310,11 @@
   display: none;
 }
 
+/* Pause the marquee while the section is off screen ----------------------- */
+.testi-wall.is-offscreen .twm-track {
+  animation-play-state: paused;
+}
+
 @keyframes twm-scroll-left {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }

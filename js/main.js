@@ -290,6 +290,10 @@
     /* Capped at ~30fps with time-based movement: the motes stay smooth
        while using a fraction of the CPU/battery of a 60fps canvas. */
     var draw = function (now) {
+      if (doc.documentElement.classList.contains("is-navigating")) {
+        frameId = null;
+        return;
+      }
       frameId = window.requestAnimationFrame(draw);
 
       if (!lastFrame) lastFrame = now - 33;
@@ -562,6 +566,90 @@
       counterObserver.observe(node);
     });
   };
+
+  /* Fast navigation: freeze autonomous motion the moment a same-site
+     link is tapped, and prefetch likely next pages while idle so taps
+     feel instant instead of staring at the previous page. */
+  var initFastNavigation = function () {
+    doc.addEventListener(
+      "click",
+      function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        var target = event.target;
+        var link =
+          target && target.closest ? target.closest("a[href]") : null;
+        if (!link) return;
+        if (link.target && link.target !== "_self") return;
+
+        var url;
+        try {
+          url = new URL(link.href, window.location.href);
+        } catch (error) {
+          return;
+        }
+        if (url.origin !== window.location.origin) return;
+        if (
+          url.pathname === window.location.pathname &&
+          url.search === window.location.search
+        ) {
+          return;
+        }
+        doc.documentElement.classList.add("is-navigating");
+      },
+      { capture: true, passive: true }
+    );
+
+    var prefetchPages = function () {
+      if (saveData) return;
+      var connection = navigator.connection;
+      if (
+        connection &&
+        (connection.effectiveType === "slow-2g" ||
+          connection.effectiveType === "2g")
+      ) {
+        return;
+      }
+
+      var seen = {};
+      var queued = 0;
+      doc
+        .querySelectorAll(".nav__list a[href], .mobile-menu__nav a[href]")
+        .forEach(function (link) {
+          if (queued >= 6) return;
+          var url;
+          try {
+            url = new URL(link.href, window.location.href);
+          } catch (error) {
+            return;
+          }
+          if (url.origin !== window.location.origin) return;
+          if (url.pathname === window.location.pathname) return;
+          if (seen[url.pathname]) return;
+          seen[url.pathname] = true;
+          queued += 1;
+
+          var prefetch = doc.createElement("link");
+          prefetch.rel = "prefetch";
+          prefetch.href = url.href;
+          doc.head.appendChild(prefetch);
+        });
+    };
+
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(prefetchPages, { timeout: 2500 });
+    } else {
+      window.addEventListener(
+        "load",
+        function () {
+          window.setTimeout(prefetchPages, 800);
+        },
+        { once: true }
+      );
+    }
+  };
+  initFastNavigation();
 
   initHeroCanvas();
   initTiltCards();

@@ -99,6 +99,16 @@
   animation-play-state: paused;
 }
 
+/* Freeze autonomous motion while a navigation is starting, so the
+   outgoing page never janks under the tap. */
+html.is-navigating .twm-track,
+html.is-navigating .hero__slide,
+html.is-navigating .hero__slide img,
+html.is-navigating .hero__caption-item,
+html.is-navigating .ss-cue__dot {
+  animation-play-state: paused !important;
+}
+
 /* Hero background showcase: looping Mutual Funds / GIFT City / Insurance
    visuals with a slow zoom-out (Ken Burns) and crossfades, in place of the
    former right-hand panel. Cream shade keeps the headline readable. */
