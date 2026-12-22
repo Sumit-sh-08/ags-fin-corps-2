@@ -13,6 +13,8 @@
    - mobile card deck (progress from horizontal deck scroll).
    The light fades in only once the first playcard (Mutual Funds)
    reaches the viewport — it stays off during the section intro.
+   Colour, position and opacity are eased toward their scroll targets
+   each frame, so transitions glide instead of stepping.
    Under prefers-reduced-motion the light stays off (CSS default).
    ========================================================================== */
 
@@ -125,41 +127,105 @@
     return { f: max, o: firstCardOpacity() };
   };
 
-  var lastF = -1;
-  var lastO = -1;
-  var apply = function () {
+  /* Smooth transitions: the spotlights target values (colour, position,
+     opacity) are recomputed on scroll, and a rAF loop eases the live
+     values toward them with a short time constant, so the light glides
+     between panels instead of stepping with each scroll tick. */
+  var TAU = 190; /* ms — higher is floatier/slower */
+  var current = null;
+  var target = null;
+  var rafId = null;
+  var lastTick = 0;
+
+  var computeTarget = function () {
     var s = state();
     var f = s.f;
-    var o = s.o;
-    if (Math.abs(f - lastF) < 0.002 && Math.abs(o - lastO) < 0.002) return;
-    lastF = f;
-    lastO = o;
-    section.style.setProperty("--ss-light-opacity", o.toFixed(3));
-
     var i = Math.min(panels.length - 2, Math.floor(f));
     var t = clamp(f - i, 0, 1);
     var a = STOPS[i];
     var b = STOPS[Math.min(i + 1, STOPS.length - 1)];
-    if (!a || !b) return;
-
-    var rgb = [
-      Math.round(lerp(a.rgb[0], b.rgb[0], t)),
-      Math.round(lerp(a.rgb[1], b.rgb[1], t)),
-      Math.round(lerp(a.rgb[2], b.rgb[2], t))
-    ];
-    section.style.setProperty("--ss-light-rgb", rgb.join(", "));
-    section.style.setProperty("--ss-light-x", lerp(a.x, b.x, t) + "%");
-    section.style.setProperty("--ss-light-y", lerp(a.y, b.y, t) + "%");
+    if (!a || !b) return null;
+    return {
+      r: lerp(a.rgb[0], b.rgb[0], t),
+      g: lerp(a.rgb[1], b.rgb[1], t),
+      b: lerp(a.rgb[2], b.rgb[2], t),
+      x: lerp(a.x, b.x, t),
+      y: lerp(a.y, b.y, t),
+      o: s.o
+    };
   };
 
-  var queued = false;
-  var schedule = function () {
-    if (queued) return;
-    queued = true;
-    window.requestAnimationFrame(function () {
-      queued = false;
-      apply();
+  var render = function (v) {
+    section.style.setProperty(
+      "--ss-light-rgb",
+      Math.round(v.r) + ", " + Math.round(v.g) + ", " + Math.round(v.b)
+    );
+    section.style.setProperty("--ss-light-x", v.x.toFixed(2) + "%");
+    section.style.setProperty("--ss-light-y", v.y.toFixed(2) + "%");
+    section.style.setProperty("--ss-light-opacity", v.o.toFixed(3));
+  };
+
+  var nearViewport = function () {
+    var r = section.getBoundingClientRect();
+    return r.bottom > -240 && r.top < window.innerHeight + 240;
+  };
+
+  var tick = function (now) {
+    rafId = null;
+    if (!target || !current) return;
+    var dt = Math.min(64, now - lastTick || 16);
+    lastTick = now;
+    var k = 1 - Math.exp(-dt / TAU);
+
+    ["r", "g", "b", "x", "y", "o"].forEach(function (key) {
+      current[key] += (target[key] - current[key]) * k;
     });
+
+    var settled =
+      Math.abs(target.r - current.r) < 0.5 &&
+      Math.abs(target.g - current.g) < 0.5 &&
+      Math.abs(target.b - current.b) < 0.5 &&
+      Math.abs(target.x - current.x) < 0.05 &&
+      Math.abs(target.y - current.y) < 0.05 &&
+      Math.abs(target.o - current.o) < 0.002;
+
+    if (settled) {
+      current = {
+        r: target.r,
+        g: target.g,
+        b: target.b,
+        x: target.x,
+        y: target.y,
+        o: target.o
+      };
+      render(current);
+      return;
+    }
+    render(current);
+    if (nearViewport()) rafId = window.requestAnimationFrame(tick);
+  };
+
+  var schedule = function () {
+    var next = computeTarget();
+    if (!next) return;
+    target = next;
+    if (!current) {
+      /* First paint: snap to target so there is no sweep from defaults. */
+      current = {
+        r: next.r,
+        g: next.g,
+        b: next.b,
+        x: next.x,
+        y: next.y,
+        o: next.o
+      };
+      render(current);
+      return;
+    }
+    if (rafId === null && nearViewport()) {
+      lastTick = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    }
   };
 
   window.addEventListener("scroll", schedule, { passive: true });
@@ -168,5 +234,5 @@
   /* The pinned stage animates on scroll, so re-apply after fonts/layout
      settle as well as on the next scroll tick. */
   window.addEventListener("load", schedule);
-  apply();
+  schedule();
 })();
