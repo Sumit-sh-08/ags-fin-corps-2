@@ -352,8 +352,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: clamp(520px, 48vw, 640px);
-  padding-block: clamp(1.5rem, 2.6vw, 2.25rem) clamp(7rem, 11vw, 9rem);
+  min-height: clamp(420px, 34vw, 480px);
+  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(6.5rem, 9vw, 8rem);
   background-image: url("../assets/img/insurance-family-hero.jpeg?v=6004bb73");
   background-repeat: no-repeat;
   background-size: cover;
@@ -367,46 +367,19 @@
   flex-direction: column;
 }
 
-.insurance-hero__crumb {
-  display: flex;
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
-}
-
-.insurance-hero .breadcrumb {
-  padding: 0.45rem 0.95rem;
-  border: 1px solid rgba(247, 243, 233, 0.34);
-  border-radius: 999px;
-  background: rgba(11, 39, 22, 0.6);
-  color: rgba(247, 243, 233, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
-}
-
-.insurance-hero .breadcrumb li + li::before {
-  color: rgba(233, 220, 186, 0.55);
-}
-
-.insurance-hero .breadcrumb a:hover {
-  color: var(--gold-soft);
-}
-
-.insurance-hero .breadcrumb [aria-current="page"] {
-  color: var(--cream);
-}
-
 .insurance-hero__title {
   max-width: 15ch;
   margin: auto auto;
   text-align: center;
-  translate: 0 -1.9rem;
+  translate: 0 -0.75rem;
   font-family: var(--font-serif);
   font-size: clamp(2.35rem, 4.7vw, 3.75rem);
   font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.015em;
   color: #fffdf6;
-  text-shadow: 0 2px 3px rgba(8, 20, 12, 0.6), 0 10px 36px rgba(8, 20, 12, 0.68);
+  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
+    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 /* Covers band — cards overlap the base of the hero like the Services page */
@@ -448,8 +421,8 @@
 
 @media (max-width: 1020px) {
   .insurance-hero {
-    min-height: clamp(500px, 58vw, 600px);
-    background-position: 55% 26%;
+    min-height: clamp(380px, 44vw, 430px);
+    background-position: 55% 24%;
   }
 
   .ins-grid {
@@ -472,17 +445,14 @@
 
 @media (max-width: 640px) {
   .insurance-hero {
-    min-height: 620px;
+    min-height: 420px;
     padding-bottom: 4.75rem;
-    background-position: 48% 50%;
-  }
-
-  .insurance-hero .breadcrumb {
-    padding: 0.35rem 0.75rem;
+    background-position: 48% 42%;
   }
 
   .insurance-hero__title {
-    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+    translate: 0 -0.5rem;
+    font-size: clamp(2.05rem, 9.4vw, 2.5rem);
   }
 
   .ins-grid {
@@ -501,7 +471,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Mutual funds page — hero
+   Service photo heroes — shared overlay navbar
    -------------------------------------------------------------------------- */
 
 /* Transparent navbar overlaying the full-width hero */
@@ -578,7 +548,7 @@
   flex-direction: column;
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
-  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.2vw, 1.75rem);
+  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
   background-image: url("../assets/img/mutual-funds-hero.jpeg?v=caba578f");
   background-repeat: no-repeat;
   background-size: cover;
@@ -592,46 +562,19 @@
   flex-direction: column;
 }
 
-.mutualfunds-hero__crumb {
-  display: flex;
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
-}
-
-.mutualfunds-hero .breadcrumb {
-  padding: 0.45rem 0.95rem;
-  border: 1px solid rgba(247, 243, 233, 0.34);
-  border-radius: 999px;
-  background: rgba(11, 39, 22, 0.6);
-  color: rgba(247, 243, 233, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
-}
-
-.mutualfunds-hero .breadcrumb li + li::before {
-  color: rgba(233, 220, 186, 0.55);
-}
-
-.mutualfunds-hero .breadcrumb a:hover {
-  color: var(--gold-soft);
-}
-
-.mutualfunds-hero .breadcrumb [aria-current="page"] {
-  color: var(--cream);
-}
-
 .mutualfunds-hero__title {
   max-width: 22ch;
   margin: auto auto;
   text-align: center;
-  translate: 0 -5.5rem;
+  translate: 0 -3rem;
   font-family: var(--font-serif);
   font-size: clamp(2.35rem, 4.7vw, 3.75rem);
   font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.015em;
   color: #fffdf6;
-  text-shadow: 0 2px 4px rgba(8, 20, 12, 0.72), 0 8px 28px rgba(8, 20, 12, 0.82);
+  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
+    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 @media (max-width: 720px) {
@@ -653,13 +596,9 @@
     background-position: 31% 50%;
   }
 
-  .mutualfunds-hero .breadcrumb {
-    padding: 0.35rem 0.75rem;
-  }
-
   .mutualfunds-hero__title {
     max-width: 16ch;
-    translate: 0 -4.5rem;
+    translate: 0 -2.5rem;
     font-size: clamp(2rem, 9vw, 2.5rem);
   }
 }
@@ -674,8 +613,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: clamp(520px, 48vw, 640px);
-  padding-block: clamp(1.5rem, 2.6vw, 2.25rem);
+  min-height: clamp(420px, 34vw, 480px);
+  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
   background-image: url("../assets/img/giftcity-hero.jpeg?v=b16c558f");
   background-repeat: no-repeat;
   background-size: cover;
@@ -689,67 +628,37 @@
   flex-direction: column;
 }
 
-.giftcity-hero__crumb {
-  display: flex;
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
-}
-
-.giftcity-hero .breadcrumb {
-  padding: 0.45rem 0.95rem;
-  border: 1px solid rgba(247, 243, 233, 0.34);
-  border-radius: 999px;
-  background: rgba(11, 39, 22, 0.6);
-  color: rgba(247, 243, 233, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
-}
-
-.giftcity-hero .breadcrumb li + li::before {
-  color: rgba(233, 220, 186, 0.55);
-}
-
-.giftcity-hero .breadcrumb a:hover {
-  color: var(--gold-soft);
-}
-
-.giftcity-hero .breadcrumb [aria-current="page"] {
-  color: var(--cream);
-}
-
 .giftcity-hero__title {
   max-width: 15ch;
   margin: auto auto;
   text-align: center;
-  translate: 0 -3.5rem;
+  translate: 0 -3rem;
   font-family: var(--font-serif);
   font-size: clamp(2.35rem, 4.7vw, 3.75rem);
   font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.015em;
   color: #fffdf6;
-  text-shadow: 0 2px 3px rgba(8, 20, 12, 0.6), 0 10px 36px rgba(8, 20, 12, 0.68);
+  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
+    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 @media (max-width: 1020px) {
   .giftcity-hero {
-    min-height: clamp(480px, 56vw, 580px);
+    min-height: clamp(380px, 44vw, 430px);
     background-position: 55% 50%;
   }
 }
 
 @media (max-width: 640px) {
   .giftcity-hero {
-    min-height: 560px;
+    min-height: 400px;
     background-position: 50% 50%;
   }
 
-  .giftcity-hero .breadcrumb {
-    padding: 0.35rem 0.75rem;
-  }
-
   .giftcity-hero__title {
-    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+    translate: 0 -2.5rem;
+    font-size: clamp(2.05rem, 9.4vw, 2.5rem);
   }
 }
 
@@ -763,8 +672,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: clamp(520px, 48vw, 640px);
-  padding-block: clamp(1.5rem, 2.6vw, 2.25rem);
+  min-height: clamp(420px, 34vw, 480px);
+  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
   background-image: url("../assets/img/nri-hero.jpeg?v=49d5fdad");
   background-repeat: no-repeat;
   background-size: cover;
@@ -778,66 +687,36 @@
   flex-direction: column;
 }
 
-.nri-hero__crumb {
-  display: flex;
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
-}
-
-.nri-hero .breadcrumb {
-  padding: 0.45rem 0.95rem;
-  border: 1px solid rgba(247, 243, 233, 0.34);
-  border-radius: 999px;
-  background: rgba(11, 39, 22, 0.6);
-  color: rgba(247, 243, 233, 0.86);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
-}
-
-.nri-hero .breadcrumb li + li::before {
-  color: rgba(233, 220, 186, 0.55);
-}
-
-.nri-hero .breadcrumb a:hover {
-  color: var(--gold-soft);
-}
-
-.nri-hero .breadcrumb [aria-current="page"] {
-  color: var(--cream);
-}
-
 .nri-hero__title {
   max-width: 15ch;
   margin: auto auto;
   text-align: center;
-  translate: 0 -3.5rem;
+  translate: 0 -3rem;
   font-family: var(--font-serif);
   font-size: clamp(2.35rem, 4.7vw, 3.75rem);
   font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.015em;
   color: #fffdf6;
-  text-shadow: 0 2px 4px rgba(8, 20, 12, 0.72), 0 8px 28px rgba(8, 20, 12, 0.82);
+  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
+    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 @media (max-width: 1020px) {
   .nri-hero {
-    min-height: clamp(480px, 56vw, 580px);
+    min-height: clamp(380px, 44vw, 430px);
     background-position: 55% 44%;
   }
 }
 
 @media (max-width: 640px) {
   .nri-hero {
-    min-height: 560px;
+    min-height: 400px;
     background-position: 70% 50%;
   }
 
-  .nri-hero .breadcrumb {
-    padding: 0.35rem 0.75rem;
-  }
-
   .nri-hero__title {
-    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+    translate: 0 -2.5rem;
+    font-size: clamp(2.05rem, 9.4vw, 2.5rem);
   }
 }
