@@ -241,16 +241,8 @@
         });
         gsap.set(visuals, { y: 44, scale: 0.96, autoAlpha: 0 });
 
-        var chartLine = section.querySelector(".ss-chart__line");
-        var chartArea = section.querySelector(".ss-chart__area");
-        var chartTip = section.querySelector(".ss-chart__tip");
-        prepStroke(chartLine);
-        if (chartArea) gsap.set(chartArea, { autoAlpha: 0 });
-        if (chartTip) gsap.set(chartTip, { autoAlpha: 0, transformOrigin: "center" });
-
-        var phone = section.querySelector(".ss-phone");
-        if (phone) gsap.set(phone, { x: 36, autoAlpha: 0 });
-        gsap.set(".ss-alloc__fill", { scaleX: 0 });
+        var mfTiles = section.querySelectorAll(".ss-live-tile");
+        if (mfTiles.length) gsap.set(mfTiles, { y: 14, autoAlpha: 0 });
         prepArcs(panels[1]);
         prepArcs(panels[3]);
 
@@ -352,14 +344,10 @@
 
         panelIn(0, 0.95, 3);
 
-        /* Mutual Funds detail: chart draws, allocation bars fill, phone lands */
+        /* Mutual Funds detail: live tiles settle in over the artwork */
         var svc1 = tl.labels.svc1;
-        tl.to(chartLine, { strokeDashoffset: 0, duration: 1.15, ease: "power1.inOut" }, svc1 + 0.35)
-          .to(chartArea, { autoAlpha: 1, duration: 0.8 }, svc1 + 0.9)
-          .to(chartTip, { autoAlpha: 1, scale: 1, duration: 0.3 }, svc1 + 1.45)
-          .to(".ss-alloc__fill", { scaleX: 1, duration: 0.7, stagger: 0.12 }, svc1 + 0.7);
-        if (phone) {
-          tl.to(phone, { x: 0, autoAlpha: 1, duration: 0.9, ease: "power2.out" }, svc1 + 0.8);
+        if (mfTiles.length) {
+          tl.to(mfTiles, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.14, ease: "power2.out" }, svc1 + 0.6);
         }
         tl.to({}, { duration: 0.4 }, svc1 + 1.8); /* reading hold */
 
@@ -477,9 +465,7 @@
           gsap.set([panels, copies, visuals], { clearProps: "all" });
           gsap.set(intro, { clearProps: "all" });
           section
-            .querySelectorAll(
-              ".ss-chart__line, .ss-globe__arc, .ss-connect path"
-            )
+            .querySelectorAll(".ss-globe__arc, .ss-connect path")
             .forEach(function (path) {
               path.style.strokeDasharray = "";
               path.style.strokeDashoffset = "";

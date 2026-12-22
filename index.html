@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="css/components.css?v=bfbcf9f1">
   <link rel="stylesheet" href="css/pages.css?v=92db8e6e">
   <link rel="stylesheet" href="css/motion.css?v=f27abc3e">
-  <link rel="stylesheet" href="css/scroll-services.css?v=a486126e">
+  <link rel="stylesheet" href="css/scroll-services.css?v=f505a0ba">
   <link rel="stylesheet" href="css/testimonials-scroll.css?v=10683256">
 
   <script type="application/ld+json">
@@ -102,7 +102,8 @@
 
   <script src="js/main.js?v=de138812" defer></script>
   <script src="js/motion-loader.js?v=44c395d6" data-gsap="js/vendor/gsap.min.js?v=28033e44" data-scrolltrigger="js/vendor/ScrollTrigger.min.js?v=ad33c2df" defer></script>
-  <script src="js/scroll-services.js?v=bd86d3db" defer></script>
+  <script src="js/scroll-services.js?v=6888c4be" defer></script>
+  <script src="js/live-ticker.js?v=f08e1b0f" defer></script>
   <script src="js/testimonials-scroll.js?v=459afbd5" defer></script>
 </head>
 <body>
@@ -327,34 +328,27 @@
             </div>
           </div>
 
-          <div class="ss-panel__visual ss-visual--mf" aria-hidden="true">
-            <div class="ss-dash">
-              <div class="ss-dash__head">
-                <span class="ss-dash__dots"><i></i><i></i><i></i></span>
-                <span class="ss-dash__title">Goal Plan</span>
-                <span class="ss-dash__tag">Illustrative</span>
+          <div class="ss-panel__visual ss-visual--mf">
+            <div class="ss-mf-art" data-live-ticker>
+              <img class="ss-mf-art__img" src="assets/img/mfplay.svg?v=de004f1a" alt="" width="640" height="400" loading="lazy" decoding="async">
+              <div class="ss-mf-tiles">
+                <div class="ss-live-tile ss-live-tile--nifty" data-live-symbol="nifty">
+                  <span class="ss-live-tile__name">Nifty 50</span>
+                  <span class="ss-live-tile__value" data-live-value>—</span>
+                  <span class="ss-live-tile__change" data-live-change>Loading…</span>
+                </div>
+                <div class="ss-live-tile ss-live-tile--sensex" data-live-symbol="sensex">
+                  <span class="ss-live-tile__name">Sensex</span>
+                  <span class="ss-live-tile__value" data-live-value>—</span>
+                  <span class="ss-live-tile__change" data-live-change>Loading…</span>
+                </div>
+                <div class="ss-live-tile ss-live-tile--gold" data-live-symbol="gold">
+                  <span class="ss-live-tile__name">Gold · MCX</span>
+                  <span class="ss-live-tile__value" data-live-value>—</span>
+                  <span class="ss-live-tile__change" data-live-change>Loading…</span>
+                </div>
               </div>
-              <svg class="ss-chart" viewBox="0 0 560 220" focusable="false">
-                <line class="ss-chart__grid" x1="0" y1="52" x2="560" y2="52"></line>
-                <line class="ss-chart__grid" x1="0" y1="102" x2="560" y2="102"></line>
-                <line class="ss-chart__grid" x1="0" y1="152" x2="560" y2="152"></line>
-                <path class="ss-chart__area" d="M10 182 C 90 168, 150 142, 212 150 S 332 112, 392 94 S 502 62, 550 44 L550 212 L10 212 Z"></path>
-                <path class="ss-chart__line" d="M10 182 C 90 168, 150 142, 212 150 S 332 112, 392 94 S 502 62, 550 44"></path>
-                <circle class="ss-chart__tip" cx="550" cy="44" r="6"></circle>
-              </svg>
-              <div class="ss-alloc">
-                <div class="ss-alloc__row"><span>Equity</span><span class="ss-alloc__bar"><span class="ss-alloc__fill ss-alloc__fill--a"></span></span></div>
-                <div class="ss-alloc__row"><span>Debt</span><span class="ss-alloc__bar"><span class="ss-alloc__fill ss-alloc__fill--b"></span></span></div>
-                <div class="ss-alloc__row"><span>Gold</span><span class="ss-alloc__bar"><span class="ss-alloc__fill ss-alloc__fill--c"></span></span></div>
-                <div class="ss-alloc__row"><span>Cash</span><span class="ss-alloc__bar"><span class="ss-alloc__fill ss-alloc__fill--d"></span></span></div>
-              </div>
-              <p class="ss-dash__note">Illustrative interface only — not scheme performance or a return promise.</p>
-            </div>
-            <div class="ss-phone">
-              <div class="ss-phone__notch" aria-hidden="true"></div>
-              <p class="ss-phone__label">Monthly SIP</p>
-              <p class="ss-phone__value">Your goal, your pace</p>
-              <div class="ss-phone__chips"><span>Home</span><span>Retirement</span><span>Education</span></div>
+              <p class="ss-live-note" data-live-status>Fetching live market data…</p>
             </div>
           </div>
         </article>
