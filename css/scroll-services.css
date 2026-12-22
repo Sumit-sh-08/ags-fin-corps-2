@@ -285,11 +285,105 @@
   container-type: inline-size;
 }
 
+/* Stage = exactly the artwork image area, so the chart overlay and
+   tiles (positioned in %) align with the printed chart/boxes. */
+.ss-mf-stage {
+  position: relative;
+}
+
 .ss-mf-art__img {
   display: block;
   width: 100%;
   height: auto;
 }
+
+/* Live index lines drawn over the chart box printed in the artwork
+   (chart rect x260 y108 w325 h128 in the 640x400 viewBox). The cover
+   group hides the artwork's static decorative line once live lines
+   are ready; before that the printed line simply stays visible. */
+.ss-chart-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 400;
+  pointer-events: none;
+}
+
+.ss-chart-cover {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ss-chart-line {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ss-chart-line--nifty { stroke: #d6b54f; }
+.ss-chart-line--sensex { stroke: #8ecae6; }
+.ss-chart-line--gold { stroke: #ff9e6e; }
+
+.ss-chart-tip {
+  stroke: #0b2419;
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ss-chart-tip--nifty { fill: #d6b54f; }
+.ss-chart-tip--sensex { fill: #8ecae6; }
+.ss-chart-tip--gold { fill: #ff9e6e; }
+
+.ss-chart-zero {
+  stroke: rgba(248, 246, 240, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ss-chart-zero-label {
+  fill: rgba(248, 246, 240, 0.5);
+  font-size: 8px;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ss-mf-art.is-chart-live .ss-chart-cover,
+.ss-mf-art.is-chart-live .ss-chart-zero,
+.ss-mf-art.is-chart-live .ss-chart-zero-label {
+  opacity: 1;
+}
+
+.ss-mf-art.is-chart-live .ss-chart-zero { opacity: 0.6; }
+
+.ss-mf-art.is-chart-live .ss-chart-line,
+.ss-mf-art.is-chart-live .ss-chart-tip {
+  opacity: 0.95;
+}
+
+/* Colour dot in each tile name, matching its graph line */
+.ss-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  width: 1.1cqw;
+  height: 1.1cqw;
+  margin-right: 5px;
+  margin-right: 0.8cqw;
+  border-radius: 50%;
+  background: var(--ss-gold);
+  vertical-align: 1px;
+}
+
+.ss-live-tile--sensex .ss-live-dot { background: #8ecae6; }
+.ss-live-tile--gold .ss-live-dot { background: #ff9e6e; }
 
 .ss-mf-tiles {
   position: absolute;
@@ -895,6 +989,12 @@
   .ss-deck .ss-live-tile__name {
     font-size: 0.56rem;
     letter-spacing: 0.05em;
+  }
+
+  .ss-deck .ss-live-dot {
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
   }
 
   .ss-deck .ss-live-tile__value {
