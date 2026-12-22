@@ -14,6 +14,12 @@
   --ss-champagne: #e5c98b;
   --ss-ivory: #f8f6f0;
 
+  /* Scrolling spotlight (js/scroll-light.js): colour + position are
+     interpolated between panels as the section scrolls. */
+  --ss-light-rgb: 212, 175, 55;
+  --ss-light-x: 72%;
+  --ss-light-y: 42%;
+
   position: relative;
   overflow: hidden;
   background: var(--ss-bg);
@@ -68,6 +74,27 @@
     radial-gradient(ellipse 56% 60% at 78% 42%, rgba(18, 61, 38, 0.8), transparent 72%),
     radial-gradient(ellipse 34% 34% at 74% 40%, rgba(212, 175, 55, 0.18), transparent 70%),
     linear-gradient(180deg, #06120f 0%, var(--ss-bg) 60%, #050d09 100%);
+}
+
+/* Scrolling spotlight: one soft light behind the playcard visuals whose
+   colour and position morph continuously with scroll progress through
+   the four panels (gold -> blue -> rose -> teal), like a light source
+   travelling across the section while you scroll. */
+.ss-ambient__light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 40% 36% at var(--ss-light-x) var(--ss-light-y), rgba(var(--ss-light-rgb), 0.36), transparent 70%),
+    radial-gradient(ellipse 78% 66% at var(--ss-light-x) var(--ss-light-y), rgba(var(--ss-light-rgb), 0.16), transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-ambient__light {
+    background:
+      radial-gradient(ellipse 55% 50% at var(--ss-light-x) var(--ss-light-y), rgba(var(--ss-light-rgb), 0.2), transparent 72%);
+  }
 }
 
 /* Stage ------------------------------------------------------------------ */

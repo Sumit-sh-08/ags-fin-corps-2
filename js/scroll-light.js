@@ -1,0 +1,146 @@
+/* ==========================================================================
+   AGS Fin Corp — scroll-light.js
+   Scrolling spotlight for the Financial Solutions section: a single soft
+   light behind the playcard visuals whose colour and position morph
+   continuously with scroll progress through the four panels
+   (Mutual Funds gold -> GIFT City blue -> Insurance rose -> NRI teal),
+   the way a light source drifts across the section while scrolling.
+
+   Works in every layout the section supports:
+   - desktop pinned stage (progress measured on the ScrollTrigger
+     pin-spacer),
+   - stacked tablet/static layout (progress from panel centres),
+   - mobile card deck (progress from horizontal deck scroll).
+   Under prefers-reduced-motion the light stays at its CSS default.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var section = document.querySelector("[data-scroll-services]");
+  if (!section) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var panels = section.querySelectorAll(".ss-panel");
+  if (panels.length < 2) return;
+  var deck = section.querySelector("[data-ss-deck]");
+
+  /* Per-panel light stops: colour (rgb) + spotlight centre (%). */
+  var STOPS = [
+    { rgb: [212, 175, 55], x: 72, y: 42 },
+    { rgb: [74, 138, 224], x: 70, y: 38 },
+    { rgb: [216, 138, 110], x: 74, y: 46 },
+    { rgb: [64, 190, 170], x: 70, y: 40 }
+  ];
+
+  var clamp = function (v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  };
+  var lerp = function (a, b, t) {
+    return a + (b - a) * t;
+  };
+
+  /* Fractional panel index (0..n-1) for the current scroll position. */
+  var fraction = function () {
+    var max = panels.length - 1;
+
+    /* Mobile deck: horizontal scroll through swipeable cards. */
+    if (deck && window.innerWidth <= 767 && panels.length > 1) {
+      var step = panels[1].offsetLeft - panels[0].offsetLeft;
+      if (step > 0 && deck.scrollWidth > deck.clientWidth) {
+        return clamp(deck.scrollLeft / step, 0, max);
+      }
+    }
+
+    /* Desktop pinned stage: progress through the pin-spacer, mapped
+       through the GSAP timeline's panel segments in scroll-services.js
+       (labels svc1 0.95, transitions 3.15 / 5.9 / 8.5, total ~11.75)
+       so the light morphs while panels crossfade, then holds. */
+    var spacer = section.closest(".pin-spacer");
+    if (spacer) {
+      var sr = spacer.getBoundingClientRect();
+      var totalPx = sr.height - window.innerHeight;
+      if (totalPx > 0) {
+        var time = clamp(-sr.top / totalPx, 0, 1) * 11.75;
+        var anchors = [
+          [0, 0],
+          [3.15, 0],
+          [4.7, 1],
+          [5.9, 1],
+          [7.45, 2],
+          [8.5, 2],
+          [10.05, 3],
+          [11.75, 3]
+        ];
+        for (var a = 1; a < anchors.length; a++) {
+          if (time <= anchors[a][0]) {
+            var t0 = anchors[a - 1][0];
+            var t1 = anchors[a][0];
+            var f0 = anchors[a - 1][1];
+            var f1 = anchors[a][1];
+            return f0 + ((time - t0) / (t1 - t0)) * (f1 - f0);
+          }
+        }
+        return max;
+      }
+    }
+
+    /* Stacked layout: interpolate by panel centres vs viewport centre. */
+    var vc = window.innerHeight / 2;
+    var centers = [];
+    panels.forEach(function (panel) {
+      var r = panel.getBoundingClientRect();
+      centers.push(r.top + r.height / 2);
+    });
+    if (vc <= centers[0]) return 0;
+    for (var i = 1; i < centers.length; i++) {
+      if (vc <= centers[i]) {
+        var span = centers[i] - centers[i - 1];
+        return span > 0
+          ? (i - 1) + (vc - centers[i - 1]) / span
+          : i;
+      }
+    }
+    return max;
+  };
+
+  var lastSet = -1;
+  var apply = function () {
+    var f = fraction();
+    if (Math.abs(f - lastSet) < 0.002) return;
+    lastSet = f;
+
+    var i = Math.min(panels.length - 2, Math.floor(f));
+    var t = clamp(f - i, 0, 1);
+    var a = STOPS[i];
+    var b = STOPS[Math.min(i + 1, STOPS.length - 1)];
+    if (!a || !b) return;
+
+    var rgb = [
+      Math.round(lerp(a.rgb[0], b.rgb[0], t)),
+      Math.round(lerp(a.rgb[1], b.rgb[1], t)),
+      Math.round(lerp(a.rgb[2], b.rgb[2], t))
+    ];
+    section.style.setProperty("--ss-light-rgb", rgb.join(", "));
+    section.style.setProperty("--ss-light-x", lerp(a.x, b.x, t) + "%");
+    section.style.setProperty("--ss-light-y", lerp(a.y, b.y, t) + "%");
+  };
+
+  var queued = false;
+  var schedule = function () {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(function () {
+      queued = false;
+      apply();
+    });
+  };
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  if (deck) deck.addEventListener("scroll", schedule, { passive: true });
+  /* The pinned stage animates on scroll, so re-apply after fonts/layout
+     settle as well as on the next scroll tick. */
+  window.addEventListener("load", schedule);
+  apply();
+})();
