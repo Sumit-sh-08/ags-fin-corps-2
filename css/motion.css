@@ -179,6 +179,36 @@ html.is-navigating .ss-cue__dot {
   pointer-events: none;
 }
 
+/* Homepage hero background video, layered over the photo slideshow
+   fallback (which stays visible until the video is playing). */
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero.has-video .hero__slide,
+.hero.has-video .hero__slide img {
+  animation: none;
+}
+
+.hero.has-video .hero__slide {
+  opacity: 0;
+}
+
+.hero.has-video .hero__caption {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__video {
+    display: none;
+  }
+}
+
 /* Rotating caption card, synced with the background sequence */
 .hero__caption {
   position: absolute;
