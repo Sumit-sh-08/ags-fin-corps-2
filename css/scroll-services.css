@@ -329,6 +329,9 @@
 .ss-chart-line--sensex { stroke: #8ecae6; }
 .ss-chart-line--gold { stroke: #ff9e6e; }
 
+/* Phone chart box in the artwork is much smaller, so thinner strokes */
+.ss-chart-line-phone { stroke-width: 1.6; }
+
 .ss-chart-tip {
   stroke: #0b2419;
   stroke-width: 1.5;

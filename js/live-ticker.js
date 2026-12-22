@@ -88,8 +88,10 @@
      over the last year. Scanner Perf.* fields give the % return over
      each trailing horizon, which converts to sampled price levels at
      those dates; every series is normalised to 0% one year ago so the
-     three indices share one axis. Plot area matches the chart box
-     printed in mfplay.svg (x276-566, y118-224 in 640x400 coords). */
+     three indices share one axis. The same lines are drawn into both
+     chart boxes printed in mfplay.svg: the desktop screen
+     (x276-566, y118-224) and the phone screen (x64-185, y225-285),
+     in 640x400 coords. */
   var HORIZONS = [
     { field: "Perf.Y", days: 365 },
     { field: "Perf.6M", days: 182 },
@@ -98,6 +100,9 @@
     { field: "Perf.W", days: 7 }
   ];
   var PLOT = { x0: 276, x1: 566, y0: 118, y1: 224 };
+  /* Same lines mirrored into the phone's chart box in the artwork
+     (rect x57 y218 w135 h74); plot inset matches its printed curve. */
+  var PLOT_PHONE = { x0: 64, x1: 185, y0: 225, y1: 285 };
 
   var seriesFor = function (data) {
     if (!data || typeof data["Perf.Y"] !== "number") return null;
@@ -134,37 +139,53 @@
     var pad = (max - min) * 0.15 + 0.5;
     min -= pad;
     max += pad;
-    var xFor = function (days) {
-      return PLOT.x0 + (1 - Math.sqrt(days / 365)) * (PLOT.x1 - PLOT.x0);
+    var xFor = function (days, plot) {
+      return plot.x0 + (1 - Math.sqrt(days / 365)) * (plot.x1 - plot.x0);
     };
-    var yFor = function (pct) {
-      return PLOT.y0 + ((max - pct) / (max - min)) * (PLOT.y1 - PLOT.y0);
+    var yFor = function (pct, plot) {
+      return plot.y0 + ((max - pct) / (max - min)) * (plot.y1 - plot.y0);
     };
     var r1 = function (n) {
       return Math.round(n * 10) / 10;
     };
 
-    keys.forEach(function (key) {
-      var line = art.querySelector('[data-chart-line="' + key + '"]');
-      var tip = art.querySelector('[data-chart-tip="' + key + '"]');
+    var drawSeries = function (key, pts, plot, lineAttr, tipAttr) {
+      var line = art.querySelector("[" + lineAttr + '="' + key + '"]');
+      var tip = art.querySelector("[" + tipAttr + '="' + key + '"]');
       if (!line) return;
-      var pts = series[key];
       line.setAttribute(
         "d",
         pts
           .map(function (p, i) {
-            return (i === 0 ? "M" : "L") + r1(xFor(p.days)) + " " + r1(yFor(p.pct));
+            return (
+              (i === 0 ? "M" : "L") +
+              r1(xFor(p.days, plot)) +
+              " " +
+              r1(yFor(p.pct, plot))
+            );
           })
           .join(" ")
       );
       if (tip) {
         var last = pts[pts.length - 1];
-        tip.setAttribute("cx", r1(xFor(last.days)));
-        tip.setAttribute("cy", r1(yFor(last.pct)));
+        tip.setAttribute("cx", r1(xFor(last.days, plot)));
+        tip.setAttribute("cy", r1(yFor(last.pct, plot)));
       }
+    };
+
+    keys.forEach(function (key) {
+      var pts = series[key];
+      drawSeries(key, pts, PLOT, "data-chart-line", "data-chart-tip");
+      drawSeries(
+        key,
+        pts,
+        PLOT_PHONE,
+        "data-chart-line-phone",
+        "data-chart-tip-phone"
+      );
     });
 
-    var zeroY = r1(yFor(0));
+    var zeroY = r1(yFor(0, PLOT));
     var zeroLine = art.querySelector("[data-chart-zero]");
     var zeroLabel = art.querySelector("[data-chart-zero-label]");
     if (zeroLine) {
@@ -172,6 +193,12 @@
       zeroLine.setAttribute("y2", zeroY);
     }
     if (zeroLabel) zeroLabel.setAttribute("y", zeroY - 4);
+    var zeroPhone = art.querySelector("[data-chart-zero-phone]");
+    if (zeroPhone) {
+      var zy = r1(yFor(0, PLOT_PHONE));
+      zeroPhone.setAttribute("y1", zy);
+      zeroPhone.setAttribute("y2", zy);
+    }
     art.classList.add("is-chart-live");
   };
 
