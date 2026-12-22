@@ -241,7 +241,36 @@
 .ss-panel__visual {
   position: relative;
   min-width: 0;
+  isolation: isolate;
   will-change: opacity, transform;
+}
+
+/* Per-card dim coloured light behind each playcard visual, so every
+   financial-solution card carries its own tint: Mutual Funds gold,
+   GIFT City blue, Insurance warm rose, NRI Corner teal. */
+.ss-panel__visual::before {
+  content: "";
+  position: absolute;
+  inset: -16% -14%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ss-visual--mf::before {
+  background: radial-gradient(ellipse 58% 58% at 52% 46%, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.07) 52%, transparent 72%);
+}
+
+.ss-visual--gift::before {
+  background: radial-gradient(ellipse 58% 58% at 52% 46%, rgba(74, 138, 224, 0.22), rgba(74, 138, 224, 0.06) 52%, transparent 72%);
+}
+
+.ss-visual--insurance::before {
+  background: radial-gradient(ellipse 58% 58% at 50% 46%, rgba(216, 138, 110, 0.2), rgba(216, 138, 110, 0.06) 52%, transparent 72%);
+}
+
+.ss-visual--nri::before {
+  background: radial-gradient(ellipse 58% 58% at 50% 46%, rgba(64, 190, 170, 0.19), rgba(64, 190, 170, 0.05) 52%, transparent 72%);
 }
 
 .ss-photo {
@@ -911,6 +940,26 @@
 
   .ss-deck .ss-panel + .ss-panel {
     border-top: 1px solid rgba(229, 201, 139, 0.18);
+  }
+
+  /* Each deck card carries its own dim tint, matching its visual glow */
+  .ss-deck .ss-panel:nth-child(1) {
+    background: linear-gradient(180deg, rgba(52, 72, 34, 0.62), rgba(8, 24, 16, 0.88));
+  }
+
+  .ss-deck .ss-panel:nth-child(2) {
+    border-color: rgba(143, 182, 230, 0.22);
+    background: linear-gradient(180deg, rgba(18, 42, 72, 0.66), rgba(7, 16, 28, 0.9));
+  }
+
+  .ss-deck .ss-panel:nth-child(3) {
+    border-color: rgba(232, 184, 150, 0.2);
+    background: linear-gradient(180deg, rgba(62, 40, 30, 0.6), rgba(20, 13, 10, 0.9));
+  }
+
+  .ss-deck .ss-panel:nth-child(4) {
+    border-color: rgba(150, 220, 205, 0.2);
+    background: linear-gradient(180deg, rgba(12, 52, 50, 0.62), rgba(6, 20, 20, 0.9));
   }
 
   .ss-deck .ss-panel__copy {
