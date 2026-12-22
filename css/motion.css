@@ -203,6 +203,72 @@ html.is-navigating .ss-cue__dot {
   display: none;
 }
 
+/* Video shown directly: no cream fade over it. Only a slim darkening
+   on the text side keeps the (now light) copy readable over any scene,
+   and the decorative gold wash/dot pattern is switched off. */
+.hero.has-video::before,
+.hero.has-video::after {
+  display: none;
+}
+
+.hero.has-video .hero__bg-shade {
+  background:
+    linear-gradient(90deg, rgba(6, 17, 12, 0.52) 0%, rgba(6, 17, 12, 0.28) 42%, transparent 68%),
+    linear-gradient(0deg, rgba(6, 17, 12, 0.38), transparent 40%);
+}
+
+.hero.has-video .eyebrow {
+  color: var(--gold-soft);
+  text-shadow: 0 1px 8px rgba(6, 17, 12, 0.55);
+}
+
+.hero.has-video h1 {
+  color: #fffdf6;
+  text-shadow: 0 2px 18px rgba(6, 17, 12, 0.45), 0 1px 4px rgba(6, 17, 12, 0.5);
+}
+
+.hero.has-video h1 em {
+  color: var(--gold-soft);
+}
+
+.hero.has-video .hero__lead {
+  color: rgba(247, 243, 233, 0.92);
+  text-shadow: 0 1px 10px rgba(6, 17, 12, 0.6);
+}
+
+.hero.has-video .hero__trust {
+  border-top-color: rgba(247, 243, 233, 0.35);
+}
+
+.hero.has-video .hero__trust li {
+  color: rgba(247, 243, 233, 0.92);
+  text-shadow: 0 1px 8px rgba(6, 17, 12, 0.6);
+}
+
+.hero.has-video .hero__trust .icon {
+  color: var(--gold-soft);
+}
+
+.hero.has-video .btn--ghost {
+  border-color: rgba(247, 243, 233, 0.65);
+  background: rgba(11, 39, 22, 0.38);
+  color: #fffdf6;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.hero.has-video .btn--ghost:hover {
+  border-color: var(--gold-soft);
+  background: rgba(11, 39, 22, 0.55);
+}
+
+@media (max-width: 900px) {
+  .hero.has-video .hero__bg-shade {
+    background:
+      linear-gradient(180deg, rgba(6, 17, 12, 0.5) 0%, rgba(6, 17, 12, 0.34) 55%, rgba(6, 17, 12, 0.48) 100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero__video {
     display: none;
