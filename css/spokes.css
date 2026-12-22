@@ -504,18 +504,85 @@
    Mutual funds page — hero
    -------------------------------------------------------------------------- */
 
+/* Transparent navbar overlaying the full-width hero */
+.has-overlay-header {
+  --overlay-header-h: 81px;
+}
+
+.has-overlay-header main {
+  margin-top: calc(-1 * var(--overlay-header-h));
+}
+
+.site-header--overlay {
+  background: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.site-header--overlay:not(.is-scrolled) {
+  background: linear-gradient(180deg, rgba(7, 28, 16, 0.55) 0%, rgba(7, 28, 16, 0.2) 68%, rgba(7, 28, 16, 0) 100%);
+  background-clip: padding-box;
+}
+
+.site-header--overlay:not(.is-scrolled) .brand__mark {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(247, 243, 233, 0.94);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+  object-fit: contain;
+}
+
+.site-header--overlay:not(.is-scrolled) .brand__name {
+  color: #fffdf6;
+  text-shadow: 0 1px 3px rgba(8, 20, 12, 0.65), 0 6px 18px rgba(8, 20, 12, 0.55);
+}
+
+.site-header--overlay:not(.is-scrolled) .brand__sub {
+  color: var(--gold-soft);
+  text-shadow: 0 1px 3px rgba(8, 20, 12, 0.6);
+}
+
+.site-header--overlay:not(.is-scrolled) .nav__link {
+  color: rgba(255, 253, 246, 0.94);
+  text-shadow: 0 1px 3px rgba(8, 20, 12, 0.65), 0 4px 14px rgba(8, 20, 12, 0.45);
+}
+
+.site-header--overlay:not(.is-scrolled) .nav__link:hover {
+  color: #fff;
+  background: rgba(11, 39, 22, 0.34);
+}
+
+.site-header--overlay:not(.is-scrolled) .nav__link[aria-current="page"] {
+  color: #fffdf6;
+}
+
+.site-header--overlay:not(.is-scrolled) .menu-toggle {
+  border-color: rgba(247, 243, 233, 0.55);
+  background: rgba(11, 39, 22, 0.32);
+  color: var(--cream);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.site-header--overlay:not(.is-scrolled) .menu-toggle:hover {
+  border-color: var(--gold-soft);
+  background: rgba(11, 39, 22, 0.46);
+}
+
 /* Mutual funds hero — enhanced growth-and-coins photo shown directly, no colour overlay */
 .mutualfunds-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: clamp(520px, 48vw, 640px);
-  padding-block: clamp(1.5rem, 2.6vw, 2.25rem);
+  min-height: clamp(420px, 34vw, 480px);
+  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.2vw, 1.75rem);
   background-image: url("../assets/img/mutual-funds-hero.jpeg?v=caba578f");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: center 50%;
+  background-position: center 48%;
   color: var(--cream);
 }
 
@@ -557,7 +624,7 @@
   max-width: 22ch;
   margin: auto auto;
   text-align: center;
-  translate: 0 -3.5rem;
+  translate: 0 -5.5rem;
   font-family: var(--font-serif);
   font-size: clamp(2.35rem, 4.7vw, 3.75rem);
   font-weight: 600;
@@ -567,16 +634,22 @@
   text-shadow: 0 2px 4px rgba(8, 20, 12, 0.72), 0 8px 28px rgba(8, 20, 12, 0.82);
 }
 
+@media (max-width: 720px) {
+  .has-overlay-header {
+    --overlay-header-h: 73px;
+  }
+}
+
 @media (max-width: 1020px) {
   .mutualfunds-hero {
-    min-height: clamp(480px, 56vw, 580px);
+    min-height: clamp(380px, 44vw, 430px);
     background-position: 42% 48%;
   }
 }
 
 @media (max-width: 640px) {
   .mutualfunds-hero {
-    min-height: 560px;
+    min-height: 400px;
     background-position: 31% 50%;
   }
 
@@ -586,6 +659,7 @@
 
   .mutualfunds-hero__title {
     max-width: 16ch;
+    translate: 0 -4.5rem;
     font-size: clamp(2rem, 9vw, 2.5rem);
   }
 }
