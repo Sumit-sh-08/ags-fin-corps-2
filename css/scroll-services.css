@@ -19,6 +19,7 @@
   --ss-light-rgb: 212, 175, 55;
   --ss-light-x: 72%;
   --ss-light-y: 42%;
+  --ss-light-opacity: 0;
 
   position: relative;
   overflow: hidden;
@@ -83,6 +84,7 @@
 .ss-ambient__light {
   position: absolute;
   inset: 0;
+  opacity: var(--ss-light-opacity, 0);
   pointer-events: none;
   mix-blend-mode: screen;
   background:

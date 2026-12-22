@@ -11,7 +11,9 @@
      pin-spacer),
    - stacked tablet/static layout (progress from panel centres),
    - mobile card deck (progress from horizontal deck scroll).
-   Under prefers-reduced-motion the light stays at its CSS default.
+   The light fades in only once the first playcard (Mutual Funds)
+   reaches the viewport — it stays off during the section intro.
+   Under prefers-reduced-motion the light stays off (CSS default).
    ========================================================================== */
 
 (function () {
@@ -40,15 +42,28 @@
     return a + (b - a) * t;
   };
 
-  /* Fractional panel index (0..n-1) for the current scroll position. */
-  var fraction = function () {
+  /* Fractional panel index (0..n-1) + light opacity (0..1) for the
+     current scroll position. Opacity stays 0 through the intro and
+     fades in as the first playcard arrives. */
+  var state = function () {
     var max = panels.length - 1;
+    var vh = window.innerHeight;
+
+    /* Fade-in for stacked/deck layouts: as the first card rises into
+       the viewport (top crosses the lower third of the screen). */
+    var firstCardOpacity = function () {
+      var top = panels[0].getBoundingClientRect().top;
+      return clamp((vh - top) / (vh * 0.35), 0, 1);
+    };
 
     /* Mobile deck: horizontal scroll through swipeable cards. */
     if (deck && window.innerWidth <= 767 && panels.length > 1) {
       var step = panels[1].offsetLeft - panels[0].offsetLeft;
       if (step > 0 && deck.scrollWidth > deck.clientWidth) {
-        return clamp(deck.scrollLeft / step, 0, max);
+        return {
+          f: clamp(deck.scrollLeft / step, 0, max),
+          o: firstCardOpacity()
+        };
       }
     }
 
@@ -78,10 +93,15 @@
             var t1 = anchors[a][0];
             var f0 = anchors[a - 1][1];
             var f1 = anchors[a][1];
-            return f0 + ((time - t0) / (t1 - t0)) * (f1 - f0);
+            return {
+              f: f0 + ((time - t0) / (t1 - t0)) * (f1 - f0),
+              /* Off during the intro; fades in as Mutual Funds (the
+                 first playcard, label at 0.95) settles in. */
+              o: clamp((time - 0.55) / 1.1, 0, 1)
+            };
           }
         }
-        return max;
+        return { f: max, o: 1 };
       }
     }
 
@@ -92,23 +112,29 @@
       var r = panel.getBoundingClientRect();
       centers.push(r.top + r.height / 2);
     });
-    if (vc <= centers[0]) return 0;
+    if (vc <= centers[0]) return { f: 0, o: firstCardOpacity() };
     for (var i = 1; i < centers.length; i++) {
       if (vc <= centers[i]) {
         var span = centers[i] - centers[i - 1];
-        return span > 0
-          ? (i - 1) + (vc - centers[i - 1]) / span
-          : i;
+        return {
+          f: span > 0 ? (i - 1) + (vc - centers[i - 1]) / span : i,
+          o: firstCardOpacity()
+        };
       }
     }
-    return max;
+    return { f: max, o: firstCardOpacity() };
   };
 
-  var lastSet = -1;
+  var lastF = -1;
+  var lastO = -1;
   var apply = function () {
-    var f = fraction();
-    if (Math.abs(f - lastSet) < 0.002) return;
-    lastSet = f;
+    var s = state();
+    var f = s.f;
+    var o = s.o;
+    if (Math.abs(f - lastF) < 0.002 && Math.abs(o - lastO) < 0.002) return;
+    lastF = f;
+    lastO = o;
+    section.style.setProperty("--ss-light-opacity", o.toFixed(3));
 
     var i = Math.min(panels.length - 2, Math.floor(f));
     var t = clamp(f - i, 0, 1);
