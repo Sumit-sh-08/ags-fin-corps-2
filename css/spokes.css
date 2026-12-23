@@ -585,28 +585,16 @@
    NRI Corner page — hero
    -------------------------------------------------------------------------- */
 
-/* NRI hero — enhanced window-and-skyline photo shown directly, no colour overlay */
+/* NRI hero — supplied "NRI Corner" banner shown whole, directly below the header */
 .nri-hero {
   position: relative;
   overflow: hidden;
-  min-height: clamp(420px, 34vw, 480px);
-  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
-  background-image: url("../assets/img/nri-hero.jpeg?v=49d5fdad");
+  width: 100%;
+  aspect-ratio: 1081 / 541;
+  max-height: 760px;
+  background-color: #fbf8f1;
+  background-image: url("../assets/img/nri-hero.jpeg?v=48a91559");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: center 46%;
-}
-
-@media (max-width: 1020px) {
-  .nri-hero {
-    min-height: clamp(380px, 44vw, 430px);
-    background-position: 55% 44%;
-  }
-}
-
-@media (max-width: 640px) {
-  .nri-hero {
-    min-height: 400px;
-    background-position: 70% 50%;
-  }
+  background-position: center 25%;
 }
