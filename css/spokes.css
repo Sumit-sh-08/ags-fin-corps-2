@@ -553,18 +553,18 @@
 .giftcity-hero {
   position: relative;
   overflow: hidden;
-  min-height: clamp(480px, 48vw, 720px);
+  min-height: clamp(420px, 34vw, 480px);
   background-color: #16324a;
   background-image: url("../assets/img/giftcity-hero.jpeg?v=cfd3e4b3");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: center 8%;
+  background-position: center 62%;
 }
 
 @media (max-width: 1020px) {
   .giftcity-hero {
     min-height: clamp(380px, 44vw, 430px);
-    background-position: 100% 18%;
+    background-position: 100% 20%;
   }
 }
 
@@ -590,11 +590,43 @@
   position: relative;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 1081 / 541;
-  max-height: 760px;
-  background-color: #fbf8f1;
+  min-height: clamp(420px, 34vw, 480px);
+  background-color: var(--cream);
   background-image: url("../assets/img/nri-hero.jpeg?v=48a91559");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: center 25%;
+  background-position: center 15%;
+}
+
+@media (max-width: 1020px) {
+  .nri-hero {
+    min-height: clamp(380px, 44vw, 430px);
+  }
+}
+
+@media (max-width: 640px) {
+  .nri-hero {
+    min-height: 400px;
+    background-position: center 50%;
+  }
+}
+
+@media (max-width: 420px) {
+  .nri-hero {
+    background-size: auto 88%;
+    background-position: center bottom;
+  }
+}
+
+@media (max-width: 380px) {
+  .nri-hero {
+    background-size: auto 82%;
+  }
+}
+
+@media (max-width: 340px) {
+  .nri-hero {
+    background-size: auto 74%;
+    background-position: center center;
+  }
 }
