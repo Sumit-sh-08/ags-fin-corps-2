@@ -349,8 +349,6 @@
 /* Insurance hero — enhanced family photo shown directly, no colour overlay */
 .insurance-hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
   padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(6.5rem, 9vw, 8rem);
@@ -358,28 +356,6 @@
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 25%;
-  color: var(--cream);
-}
-
-.insurance-hero .container {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.insurance-hero__title {
-  max-width: 15ch;
-  margin: auto auto;
-  text-align: center;
-  translate: 0 -0.75rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2.35rem, 4.7vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.07;
-  letter-spacing: -0.015em;
-  color: #fffdf6;
-  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
-    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 /* Covers band — cards overlap the base of the hero like the Services page */
@@ -448,11 +424,6 @@
     min-height: 420px;
     padding-bottom: 4.75rem;
     background-position: 48% 42%;
-  }
-
-  .insurance-hero__title {
-    translate: 0 -0.5rem;
-    font-size: clamp(2.05rem, 9.4vw, 2.5rem);
   }
 
   .ins-grid {
@@ -544,8 +515,6 @@
 /* Mutual funds hero — enhanced growth-and-coins photo shown directly, no colour overlay */
 .mutualfunds-hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
   padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
@@ -553,28 +522,6 @@
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 48%;
-  color: var(--cream);
-}
-
-.mutualfunds-hero .container {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.mutualfunds-hero__title {
-  max-width: 22ch;
-  margin: auto auto;
-  text-align: center;
-  translate: 0 -3rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2.35rem, 4.7vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.07;
-  letter-spacing: -0.015em;
-  color: #fffdf6;
-  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
-    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 @media (max-width: 720px) {
@@ -595,70 +542,42 @@
     min-height: 400px;
     background-position: 31% 50%;
   }
-
-  .mutualfunds-hero__title {
-    max-width: 16ch;
-    translate: 0 -2.5rem;
-    font-size: clamp(2rem, 9vw, 2.5rem);
-  }
 }
 
 /* --------------------------------------------------------------------------
    Giftcity Investments page — hero
    -------------------------------------------------------------------------- */
 
-/* Giftcity hero — enhanced GIFT City skyline photo shown directly, no colour overlay */
+/* GIFT City hero — supplied sunset skyline photo shown directly, no colour overlay.
+   Sizing and focus keep the baked-in "GIFT City" signage fully in frame. */
 .giftcity-hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  min-height: clamp(420px, 34vw, 480px);
-  padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
-  background-image: url("../assets/img/giftcity-hero.jpeg?v=b16c558f");
+  min-height: clamp(480px, 48vw, 720px);
+  background-color: #16324a;
+  background-image: url("../assets/img/giftcity-hero.jpeg?v=cfd3e4b3");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: center 52%;
-  color: var(--cream);
-}
-
-.giftcity-hero .container {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.giftcity-hero__title {
-  max-width: 15ch;
-  margin: auto auto;
-  text-align: center;
-  translate: 0 -3rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2.35rem, 4.7vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.07;
-  letter-spacing: -0.015em;
-  color: #fffdf6;
-  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
-    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
+  background-position: center 8%;
 }
 
 @media (max-width: 1020px) {
   .giftcity-hero {
     min-height: clamp(380px, 44vw, 430px);
-    background-position: 55% 50%;
+    background-position: 100% 18%;
   }
 }
 
 @media (max-width: 640px) {
   .giftcity-hero {
     min-height: 400px;
-    background-position: 50% 50%;
+    background-position: 100% 50%;
   }
+}
 
-  .giftcity-hero__title {
-    translate: 0 -2.5rem;
-    font-size: clamp(2.05rem, 9.4vw, 2.5rem);
+@media (min-width: 1660px) {
+  .giftcity-hero {
+    background-position: center 80%;
   }
 }
 
@@ -669,8 +588,6 @@
 /* NRI hero — enhanced window-and-skyline photo shown directly, no colour overlay */
 .nri-hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
   padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
@@ -678,28 +595,6 @@
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 46%;
-  color: var(--cream);
-}
-
-.nri-hero .container {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.nri-hero__title {
-  max-width: 15ch;
-  margin: auto auto;
-  text-align: center;
-  translate: 0 -3rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2.35rem, 4.7vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.07;
-  letter-spacing: -0.015em;
-  color: #fffdf6;
-  text-shadow: 0 1px 2px rgba(8, 20, 12, 0.95), 0 0 3px rgba(8, 20, 12, 0.72),
-    0 3px 10px rgba(8, 20, 12, 0.78), 0 10px 34px rgba(8, 20, 12, 0.65);
 }
 
 @media (max-width: 1020px) {
@@ -713,10 +608,5 @@
   .nri-hero {
     min-height: 400px;
     background-position: 70% 50%;
-  }
-
-  .nri-hero__title {
-    translate: 0 -2.5rem;
-    font-size: clamp(2.05rem, 9.4vw, 2.5rem);
   }
 }
