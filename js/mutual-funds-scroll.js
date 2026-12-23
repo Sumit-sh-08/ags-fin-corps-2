@@ -4,7 +4,9 @@
 
    As the visitor scrolls down, the card stage pins beneath the header and
    each card pops up over the one before it, with earlier cards easing back
-   into the stack. Scrolling back up plays the stack in reverse.
+   into the stack. A glowing rupee emblem on the left pulses whenever a
+   new card rises and tracks progress through the deck. Scrolling back up
+   plays the stack in reverse.
 
    The static grid is the default; this script adds .is-pop and manages
    the scroll runway, sticky position and per-card progress variables.
@@ -29,6 +31,23 @@
   var header = document.querySelector("[data-header]");
   var reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  var currentEl = stack.querySelector("[data-mf-current]");
+  var totalEl = stack.querySelector("[data-mf-total]");
+  var dotsWrap = stack.querySelector("[data-mf-dots]");
+  var dots = [];
+
+  if (dotsWrap) {
+    cards.forEach(function () {
+      var dot = document.createElement("i");
+      dotsWrap.appendChild(dot);
+      dots.push(dot);
+    });
+  }
+  if (totalEl) {
+    totalEl.textContent =
+      (cards.length < 10 ? "0" : "") + String(cards.length);
+  }
+
   var active = false;
   var stageObserver = null;
   var rafId = 0;
@@ -37,6 +56,7 @@
   var duration = 0;
   var transition = 0;
   var transitionGap = 0;
+  var lastActive = -1;
 
   var clamp = function (value, lo, hi) {
     return Math.min(hi, Math.max(lo, value));
@@ -50,13 +70,36 @@
     return window.scrollY || window.pageYOffset || 0;
   };
 
+  var renderActive = function (index) {
+    if (index === lastActive) return;
+    lastActive = index;
+
+    if (currentEl) {
+      currentEl.textContent =
+        (index + 1 < 10 ? "0" : "") + String(index + 1);
+    }
+
+    dots.forEach(function (dot, i) {
+      dot.classList.toggle("is-lit", i <= index);
+      dot.classList.toggle("is-current", i === index);
+    });
+  };
+
+  var setStackVar = function (name, value) {
+    stack.style.setProperty(name, value);
+  };
+
   var clearStyles = function () {
     stack.style.removeProperty("height");
     stack.style.removeProperty("--mf-stick-top");
+    stack.style.removeProperty("--mf-pulse");
+    stack.style.removeProperty("--mf-wave");
+    stack.style.removeProperty("--mf-deck-progress");
     cards.forEach(function (card) {
       card.style.removeProperty("--mf-progress");
       card.style.removeProperty("--mf-opacity");
       card.style.removeProperty("--mf-depth");
+      card.style.removeProperty("--mf-pop");
     });
   };
 
@@ -96,17 +139,20 @@
     if (!active) return;
 
     var scrolled = clamp(currentScrollY() - pinStart, 0, duration);
-    var eased = [];
+    var eased = [1];
+    var pops = [0];
+    var activeIndex = 0;
+    var activeRaw = 0;
     var i;
 
-    for (i = 0; i < cards.length; i++) {
-      if (i === 0) {
-        eased[i] = 1;
-      } else {
-        var startAt = (i - 1) * (transition + transitionGap);
-        var t = (scrolled - startAt) / transition;
-        eased[i] = easeOutCubic(clamp(t, 0, 1));
-      }
+    for (i = 1; i < cards.length; i++) {
+      var startAt = (i - 1) * (transition + transitionGap);
+      var raw = clamp((scrolled - startAt) / transition, 0, 1);
+      eased[i] = easeOutCubic(raw);
+      pops[i] = Math.sin(Math.PI * raw);
+
+      if (raw > 0 && scrolled - startAt > 1) activeIndex = i;
+      if (raw > 0 && raw < 1) activeRaw = raw;
     }
 
     for (i = 0; i < cards.length; i++) {
@@ -114,13 +160,26 @@
       for (var j = i + 1; j < cards.length; j++) {
         depth += eased[j];
       }
+
       /* Fade in quickly at the start of the rise so the incoming card
          covers the previous one cleanly instead of ghosting through it. */
       var opacity = Math.min(1, eased[i] * 8);
       cards[i].style.setProperty("--mf-progress", eased[i].toFixed(3));
       cards[i].style.setProperty("--mf-opacity", opacity.toFixed(3));
       cards[i].style.setProperty("--mf-depth", depth.toFixed(3));
+      cards[i].style.setProperty("--mf-pop", pops[i].toFixed(3));
     }
+
+    /* Rupee glow peaks as a new card is mid-rise and settles when it lands. */
+    var pulse = activeRaw > 0 ? Math.sin(Math.PI * activeRaw) : 0;
+    setStackVar("--mf-pulse", pulse.toFixed(3));
+    setStackVar("--mf-wave", activeRaw.toFixed(3));
+    setStackVar(
+      "--mf-deck-progress",
+      (duration > 0 ? clamp(scrolled / duration, 0, 1) : 0).toFixed(4)
+    );
+
+    renderActive(activeIndex);
   };
 
   var queueUpdate = function () {
@@ -146,6 +205,7 @@
   var enable = function () {
     if (active) return;
     active = true;
+    lastActive = -1;
 
     stack.classList.add("is-pop");
     measure();
@@ -190,6 +250,8 @@
 
     stack.classList.remove("is-pop");
     clearStyles();
+    lastActive = -1;
+    renderActive(0);
   };
 
   var syncMotionPreference = function () {
