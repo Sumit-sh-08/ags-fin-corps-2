@@ -1150,19 +1150,6 @@
 
 /* Production SVG layout fix */
 
-.hero__trust li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hero__trust li svg {
-  width: 17px;
-  height: 17px;
-  min-width: 17px;
-  flex: 0 0 17px;
-}
-
 .service-card__icon svg {
   width: 22px;
   height: 22px;

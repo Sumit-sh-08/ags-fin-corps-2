@@ -584,31 +584,6 @@ html.menu-open body {
   margin-top: 2rem;
 }
 
-.hero__trust {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1.5rem;
-  margin-top: 2.1rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-
-.hero__trust li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.48rem;
-  color: var(--muted-strong);
-  font-size: 0.83rem;
-  font-weight: 600;
-}
-
-.hero__trust .icon {
-  width: 16px;
-  height: 16px;
-  color: var(--gold-ink);
-}
-
 /* Hero visual panel */
 
 .hero__visual {

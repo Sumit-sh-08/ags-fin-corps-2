@@ -236,19 +236,6 @@ html.is-navigating .ss-cue__dot {
   text-shadow: 0 1px 10px rgba(6, 17, 12, 0.6);
 }
 
-.hero.has-video .hero__trust {
-  border-top-color: rgba(247, 243, 233, 0.35);
-}
-
-.hero.has-video .hero__trust li {
-  color: rgba(247, 243, 233, 0.92);
-  text-shadow: 0 1px 8px rgba(6, 17, 12, 0.6);
-}
-
-.hero.has-video .hero__trust .icon {
-  color: var(--gold-soft);
-}
-
 .hero.has-video .btn--ghost {
   border-color: rgba(247, 243, 233, 0.65);
   background: rgba(11, 39, 22, 0.38);
