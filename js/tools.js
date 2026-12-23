@@ -948,7 +948,7 @@
         "% cash",
       "Plan strength: " + score + "/100",
       "",
-      "I would like to review this with an advisor."
+      "I would like to review this with a financial planner."
     ].join("\n");
   };
 
@@ -1013,7 +1013,7 @@
     setBar("gold", allocation.gold);
     setBar("cash", allocation.cash);
 
-    /* Advisor note */
+    /* Planning note */
     var note = el("plan-note");
     if (note) note.textContent = buildPlanNote(state, suggestedSip);
 

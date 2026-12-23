@@ -1,6 +1,6 @@
 /* ==========================================================================
    AGS Fin Corp — contact.js
-   Accessible client-side validation for the consultation form.
+   Accessible client-side validation for the contact form.
 
    This form intentionally does not post to a third-party service.
    It validates the fields, then opens the visitor's email app with the

@@ -13,7 +13,7 @@ The design uses the firm's deep-green and gold identity, with a calm, privacy-fi
 | Home | `index.html` | Positioning, services overview, approach, privacy/security, process, FAQ, CTA |
 | Services | `services.html` | Six service areas in detail, fees model, service FAQ |
 | About | `about.html` | Firm story, values, client promise, who we work with |
-| Contact | `contact.html` | Consultation form, phone/email/WhatsApp details, hours, FAQ |
+| Contact | `contact.html` | Contact and planning form, phone/email/WhatsApp details, hours, FAQ |
 | Privacy | `privacy.html` | Privacy policy written around the actual site behaviour |
 | Terms | `terms.html` | Website terms and financial/insurance/lending disclaimers |
 | 404 | `404.html` | Friendly not-found page |
@@ -64,7 +64,7 @@ A quick project-wide search for `agsfincorp.com`, `919876543210`, `98765` and `M
 ### Also confirm before publishing
 
 - **Registration details:** if the firm is registered with SEBI, AMFI, IRDAI or any other regulator, add the verified registration details where required. No registration or certification claims are present in this build.
-- **Fees:** the fees section describes the *structure* (complimentary first call, fixed plan fee, annual advisory fee) without amounts. Update it to match your actual fee schedule.
+- **Fees:** the fees section describes the *structure* (complimentary first call, fixed plan fee, annual financial planning fee) without amounts. Update it to match your actual fee schedule.
 - **Legal review:** `privacy.html` and `terms.html` are practical templates based on how this website behaves. Have them reviewed for your business, registrations and jurisdiction.
 - **Response times:** the site promises replies within one business day. Change this if it is not operationally true.
 - **Contact form:** the form opens the visitor's email app by default (see section 6). If you connect a server or form service, update the privacy policy and the on-page wording first.
