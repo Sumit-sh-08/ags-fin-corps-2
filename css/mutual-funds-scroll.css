@@ -1,0 +1,199 @@
+/* ==========================================================================
+   AGS Fin Corp — mutual-funds-scroll.css
+   Mutual Funds "What's included" cards: scroll-driven pop-up deck.
+   Static grid by default (no JS / reduced motion); mutual-funds-scroll.js
+   layers on the pinned stage, scroll runway and per-card pop-up transforms.
+   All motion is driven by CSS custom properties written from scroll
+   progress, so it stays reversible and tracks the scroll without lag.
+   ========================================================================== */
+
+.mf-stack {
+  --mf-stick-top: 120px;
+}
+
+.mf-stack__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 280px;
+  padding: clamp(1.5rem, 2.6vw, 2.25rem);
+  border: 1px solid rgba(198, 160, 71, 0.32);
+  border-radius: 22px;
+  background: linear-gradient(165deg, #fffefb 0%, #faf6ec 100%);
+  box-shadow: 0 26px 55px -36px rgba(11, 39, 22, 0.45),
+    0 10px 22px -18px rgba(11, 39, 22, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.mf-stack__card::before {
+  content: attr(data-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 1.15rem;
+  border: 1px solid rgba(198, 160, 71, 0.42);
+  border-radius: 50%;
+  background: rgba(198, 160, 71, 0.13);
+  color: var(--gold-ink);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.mf-stack__card h3 {
+  font-size: clamp(1.28rem, 2.1vw, 1.62rem);
+  line-height: 1.24;
+  color: var(--forest-deep);
+}
+
+.mf-stack__card p {
+  max-width: 64ch;
+  margin-top: 0.7rem;
+  color: var(--muted);
+  line-height: 1.68;
+}
+
+/* Scroll-driven pop-up deck ------------------------------------------------ */
+
+.mf-stack.is-pop {
+  position: relative;
+  max-width: 900px;
+  margin-inline: auto;
+  /* height is set by JS to stage height + scroll runway */
+}
+
+.mf-stack.is-pop .mf-stack__stage {
+  position: sticky;
+  top: var(--mf-stick-top);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.mf-stack.is-pop .mf-stack__card {
+  grid-area: 1 / 1;
+  width: 100%;
+  opacity: var(--mf-opacity, 1);
+  transform:
+    translate3d(0, calc((1 - var(--mf-progress, 1)) * 260px), 0)
+    scale(calc(0.92 + 0.08 * var(--mf-progress, 1)))
+    scale(calc(1 - 0.026 * var(--mf-depth, 0)));
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+
+.mf-stack.is-pop .mf-stack__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0b2716;
+  opacity: calc(var(--mf-depth, 0) * 0.045);
+  pointer-events: none;
+}
+
+/* Stepped tops so earlier cards peek above the active one like a stack */
+.mf-stack.is-pop .mf-stack__card:nth-child(1) {
+  margin-top: 0;
+  z-index: 1;
+}
+
+.mf-stack.is-pop .mf-stack__card:nth-child(2) {
+  margin-top: 10px;
+  z-index: 2;
+}
+
+.mf-stack.is-pop .mf-stack__card:nth-child(3) {
+  margin-top: 20px;
+  z-index: 3;
+}
+
+.mf-stack.is-pop .mf-stack__card:nth-child(4) {
+  margin-top: 30px;
+  z-index: 4;
+}
+
+.mf-stack.is-pop .mf-stack__card:nth-child(5) {
+  margin-top: 40px;
+  z-index: 5;
+}
+
+@media (max-width: 760px) {
+  .mf-stack__card {
+    justify-content: center;
+    min-height: 320px;
+    padding: 1.4rem 1.3rem 1.5rem;
+    border-radius: 20px;
+  }
+
+  .mf-stack__card::before {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  .mf-stack__card h3 {
+    font-size: 1.16rem;
+  }
+
+  .mf-stack__card p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .mf-stack.is-pop .mf-stack__card:nth-child(2) {
+    margin-top: 6px;
+  }
+
+  .mf-stack.is-pop .mf-stack__card:nth-child(3) {
+    margin-top: 12px;
+  }
+
+  .mf-stack.is-pop .mf-stack__card:nth-child(4) {
+    margin-top: 18px;
+  }
+
+  .mf-stack.is-pop .mf-stack__card:nth-child(5) {
+    margin-top: 24px;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 761px) {
+  .mf-stack.is-pop .mf-stack__card {
+    min-height: 220px;
+  }
+}
+
+@media print {
+  .mf-stack.is-pop {
+    height: auto !important;
+    max-width: none;
+  }
+
+  .mf-stack.is-pop .mf-stack__stage {
+    position: static;
+    gap: 1.25rem;
+  }
+
+  .mf-stack.is-pop .mf-stack__card {
+    grid-area: auto;
+    margin-top: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    break-inside: avoid;
+  }
+
+  .mf-stack.is-pop .mf-stack__card::after {
+    display: none;
+  }
+}

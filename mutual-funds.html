@@ -41,8 +41,10 @@
   <link rel="stylesheet" href="css/pages.css?v=92db8e6e">
   <link rel="stylesheet" href="css/motion.css?v=95f400b9">
   <link rel="stylesheet" href="css/spokes.css?v=1b7d4b86">
+  <link rel="stylesheet" href="css/mutual-funds-scroll.css?v=aecf9329">
 
   <script src="js/main.js?v=de138812" defer></script>
+  <script src="js/mutual-funds-scroll.js?v=a3f43d36" defer></script>
 </head>
 <body class="has-overlay-header">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -145,27 +147,29 @@
           </div>
         </div>
 
-        <div class="grid-3">
-          <article class="card">
-            <h3>Risk Planning</h3>
-            <p>We identify how much risk you can genuinely live with and build the plan around it—no accidental concentration, no fads.</p>
-          </article>
-          <article class="card">
-            <h3>Funds Selection and Portfolio Selection</h3>
-            <p>A diversified portfolio matched to your risk, time horizon and tax position. Built to stay with you through market cycles.</p>
-          </article>
-          <article class="card">
-            <h3>Goal Mapping</h3>
-            <p>We define what the money is for and the time horizon, so every investment maps to a real goal.</p>
-          </article>
-          <article class="card">
-            <h3>Annual review</h3>
-            <p>We review your portfolio on a schedule, rebalance with purpose and explain every change—so you always know why.</p>
-          </article>
-          <article class="card">
-            <h3>Support</h3>
-            <p>Help consolidating old or scattered mutual fund folios, with clear support on documentation and questions along the way.</p>
-          </article>
+        <div class="mf-stack" data-mf-stack>
+          <div class="grid-3 mf-stack__stage">
+            <article class="card mf-stack__card" data-step="01">
+              <h3>Risk Planning</h3>
+              <p>We identify how much risk you can genuinely live with and build the plan around it—no accidental concentration, no fads.</p>
+            </article>
+            <article class="card mf-stack__card" data-step="02">
+              <h3>Funds Selection and Portfolio Selection</h3>
+              <p>A diversified portfolio matched to your risk, time horizon and tax position. Built to stay with you through market cycles.</p>
+            </article>
+            <article class="card mf-stack__card" data-step="03">
+              <h3>Goal Mapping</h3>
+              <p>We define what the money is for and the time horizon, so every investment maps to a real goal.</p>
+            </article>
+            <article class="card mf-stack__card" data-step="04">
+              <h3>Annual review</h3>
+              <p>We review your portfolio on a schedule, rebalance with purpose and explain every change—so you always know why.</p>
+            </article>
+            <article class="card mf-stack__card" data-step="05">
+              <h3>Support</h3>
+              <p>Help consolidating old or scattered mutual fund folios, with clear support on documentation and questions along the way.</p>
+            </article>
+          </div>
         </div>
 
         <div class="section-head detail-note-head">
