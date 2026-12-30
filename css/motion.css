@@ -250,32 +250,12 @@ html.is-navigating .ss-cue__dot {
 }
 
 @media (max-width: 900px) {
-  /* Portrait phones: show the complete 16:9 video frame (no side
-     cropping of faces/subjects) as a centred strip over a dark-green
-     gradient that blends into the rest of the hero — no black bars or
-     hard edges. The element box is sized to the frame itself so the
-     mask feather fades the frame edges into the gradient, and the
-     poster (same box) frames identically before playback starts. */
-  .hero__bg {
-    background:
-      radial-gradient(ellipse 85% 45% at 50% 0%, rgba(198, 160, 71, 0.16), transparent 62%),
-      linear-gradient(180deg, #17462c 0%, #0b2716 52%, #071a0f 100%);
-  }
-
+  /* Portrait phones: keep the video full-bleed and centred so the
+     landscape frame crops evenly from both sides instead of drifting
+     to one edge, with the poster framing identically before playback. */
   .hero__video {
-    inset: auto;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    transform: translateY(-50%);
-    object-fit: contain;
+    height: 100%;
     object-position: center center;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-    mask-composite: intersect;
   }
 
   .hero.has-video .hero__bg-shade {
