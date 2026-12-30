@@ -27,7 +27,6 @@
   var planServices = {
     "Wealth creation": "Wealth & investments",
     Retirement: "Retirement planning",
-    Home: "Home or business loan",
     "Child's education": "Wealth & investments",
     Protection: "Insurance & protection"
   };
