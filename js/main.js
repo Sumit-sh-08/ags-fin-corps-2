@@ -667,7 +667,13 @@
       { capture: true, passive: true }
     );
 
-    var prefetchPages = function () {
+    /* Intent-based prefetch only: hovering, focusing or touching a nav
+       link signals likely navigation, so fetch just that page then.
+       (Previously up to six pages were prefetched automatically while
+       idle, competing with critical homepage assets during load.) */
+    var prefetched = {};
+
+    var prefetchUrl = function (href) {
       if (saveData) return;
       var connection = navigator.connection;
       if (
@@ -678,42 +684,38 @@
         return;
       }
 
-      var seen = {};
-      var queued = 0;
-      doc
-        .querySelectorAll(".nav__list a[href], .mobile-menu__nav a[href]")
-        .forEach(function (link) {
-          if (queued >= 6) return;
-          var url;
-          try {
-            url = new URL(link.href, window.location.href);
-          } catch (error) {
-            return;
-          }
-          if (url.origin !== window.location.origin) return;
-          if (url.pathname === window.location.pathname) return;
-          if (seen[url.pathname]) return;
-          seen[url.pathname] = true;
-          queued += 1;
+      var url;
+      try {
+        url = new URL(href, window.location.href);
+      } catch (error) {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
 
-          var prefetch = doc.createElement("link");
-          prefetch.rel = "prefetch";
-          prefetch.href = url.href;
-          doc.head.appendChild(prefetch);
-        });
+      var key = url.pathname + url.search;
+      if (prefetched[key]) return;
+      prefetched[key] = true;
+
+      var prefetch = doc.createElement("link");
+      prefetch.rel = "prefetch";
+      prefetch.href = url.href;
+      doc.head.appendChild(prefetch);
     };
 
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(prefetchPages, { timeout: 2500 });
-    } else {
-      window.addEventListener(
-        "load",
-        function () {
-          window.setTimeout(prefetchPages, 800);
-        },
-        { once: true }
-      );
-    }
+    doc
+      .querySelectorAll(".nav__list a[href], .mobile-menu__nav a[href]")
+      .forEach(function (link) {
+        link.addEventListener("pointerenter", function () {
+          prefetchUrl(link.href);
+        });
+        link.addEventListener("focusin", function () {
+          prefetchUrl(link.href);
+        });
+        link.addEventListener("touchstart", function () {
+          prefetchUrl(link.href);
+        }, { passive: true });
+      });
   };
   initFastNavigation();
 

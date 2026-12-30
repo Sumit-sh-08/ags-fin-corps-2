@@ -36,16 +36,10 @@
   <link rel="icon" href="assets/img/favicon-16.png?v=3e18a095" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=7c8a2b1c" sizes="180x180">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" as="image" href="assets/img/mutual-funds-hero.avif?v=058341b3" fetchpriority="high">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/base.css?v=be5be6ed">
-  <link rel="stylesheet" href="css/layout.css?v=eb9b227f">
-  <link rel="stylesheet" href="css/components.css?v=d1556767">
-  <link rel="stylesheet" href="css/pages.css?v=3185e400">
-  <link rel="stylesheet" href="css/motion.css?v=0ffafa54">
-  <link rel="stylesheet" href="css/scroll-services.css?v=7c6b4a49">
-  <link rel="stylesheet" href="css/testimonials-scroll.css?v=2068ccfe">
+  <link rel="preload" as="image" href="assets/img/hero-video-poster.webp?v=1c1b600d" fetchpriority="high">
+  <link rel="stylesheet" href="css/home.min.css?v=d9bda1b3">
 
   <script type="application/ld+json">
   {
@@ -100,13 +94,13 @@
   }
   </script>
 
-  <script src="js/main.js?v=5fc43db6" defer></script>
-  <script src="js/motion-loader.js?v=867dcbaf" data-gsap="js/vendor/gsap.min.js?v=28033e44" data-scrolltrigger="js/vendor/ScrollTrigger.min.js?v=ad33c2df" defer></script>
-  <script src="js/scroll-services.js?v=7198c0c2" defer></script>
-  <script src="js/live-ticker.js?v=6b322ee1" defer></script>
-  <script src="js/scroll-light.js?v=1297028e" defer></script>
-  <script src="js/hero-video.js?v=aed2ad36" defer></script>
-  <script src="js/testimonials-scroll.js?v=65a8625b" defer></script>
+  <script src="js/main.min.js?v=a23dd1b4" defer></script>
+  <script src="js/motion-loader.min.js?v=ef9537ba" data-gsap="js/vendor/gsap.min.js?v=28033e44" data-scrolltrigger="js/vendor/ScrollTrigger.min.js?v=ad33c2df" defer></script>
+  <script src="js/scroll-services.min.js?v=af908181" defer></script>
+  <script src="js/live-ticker.min.js?v=beba64d0" defer></script>
+  <script src="js/scroll-light.min.js?v=17b04461" defer></script>
+  <script src="js/hero-video.min.js?v=c744f26c" defer></script>
+  <script src="js/testimonials-scroll.min.js?v=73d822ab" defer></script>
 </head>
 <body class="has-overlay-header">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -114,7 +108,7 @@
   <header class="site-header site-header--overlay" data-header>
     <div class="container header__inner">
       <a class="brand" href="index.html">
-        <img class="brand__mark" src="assets/img/logo-mark.webp?v=ac0a4f22" alt="" width="128" height="129" fetchpriority="high" decoding="async">
+        <img class="brand__mark" src="assets/img/logo-mark.webp?v=a4a1fa4f" alt="" width="128" height="129" fetchpriority="high" decoding="async">
         <span class="brand__text">
           <span class="brand__name">AGS</span>
           <span class="brand__sub">Fin Corps</span>
@@ -171,7 +165,7 @@
     <div class="mobile-menu__inner">
       <div class="mobile-menu__head">
         <a class="brand" href="index.html">
-          <img class="brand__mark" src="assets/img/logo-mark.webp?v=ac0a4f22" alt="" width="128" height="129" loading="lazy" decoding="async">
+          <img class="brand__mark" src="assets/img/logo-mark.webp?v=a4a1fa4f" alt="" width="128" height="129" loading="lazy" decoding="async">
           <span class="brand__text">
             <span class="brand__name">AGS</span>
             <span class="brand__sub">Fin Corps</span>
@@ -233,7 +227,7 @@
     <section class="hero">
       <div class="hero__bg" aria-hidden="true">
         <div class="hero__slide hero__slide--1">
-          <img src="assets/img/mutual-funds-hero.avif?v=058341b3" alt="" width="1200" height="512" fetchpriority="high" decoding="async">
+          <img src="assets/img/mutual-funds-hero.avif?v=058341b3" alt="" width="1200" height="512" decoding="async">
         </div>
         <div class="hero__slide hero__slide--2">
           <img src="assets/img/gift-city-hero.avif?v=8cbbc1cd" alt="" width="792" height="340" loading="lazy" decoding="async" fetchpriority="low">
@@ -241,7 +235,7 @@
         <div class="hero__slide hero__slide--3">
           <img src="assets/img/insurance-hero.avif?v=3516ae25" alt="" width="740" height="493" loading="lazy" decoding="async" fetchpriority="low">
         </div>
-        <video class="hero__video" muted="" loop="" playsinline="" webkit-playsinline="" preload="none" poster="assets/img/hero-video-poster.webp" disablepictureinpicture="" aria-hidden="true">
+        <video class="hero__video" muted="" loop="" playsinline="" webkit-playsinline="" preload="none" poster="assets/img/hero-video-poster.webp?v=1c1b600d" disablepictureinpicture="" aria-hidden="true">
           <source src="assets/video/hero-bg.mp4?v=95cbe6ec" type="video/mp4">
         </video>
         <div class="hero__bg-shade"></div>
@@ -406,7 +400,7 @@
 
           <div class="ss-panel__visual ss-visual--gift">
             <div class="ss-photo">
-              <img src="assets/img/gift-city-hero.avif?v=8cbbc1cd" alt="Modern glass towers of Giftcity, Gujarat, at dusk" width="792" height="340" loading="lazy" decoding="async">
+              <img src="assets/img/gift-city-hero.avif?v=8cbbc1cd" srcset="assets/img/gift-city-hero-572.avif?v=9c321015 572w, assets/img/gift-city-hero.avif?v=8cbbc1cd 792w" sizes="(max-width: 900px) 92vw, 572px" alt="Modern glass towers of Giftcity, Gujarat, at dusk" width="792" height="340" loading="lazy" decoding="async">
             </div>
             <svg class="ss-connect" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
               <path d="M28 222 Q 180 88, 330 58"></path>
@@ -438,7 +432,7 @@
               <span class="ss-ring ss-ring--2"></span>
               <span class="ss-ring ss-ring--3"></span>
               <div class="ss-medallion">
-                <img src="assets/img/logo-mark.webp?v=ac0a4f22" alt="" width="128" height="129" loading="lazy" decoding="async">
+                <img src="assets/img/logo-mark.webp?v=a4a1fa4f" alt="" width="128" height="129" loading="lazy" decoding="async" srcset="assets/img/logo-mark-72.webp?v=5c41d0fb 72w, assets/img/logo-mark-96.webp?v=aa01dd71 96w, assets/img/logo-mark.webp?v=a4a1fa4f 128w" sizes="108px">
               </div>
               <span class="ss-chip ss-chip--life">Life Cover</span>
               <span class="ss-chip ss-chip--health">Health Cover</span>
@@ -809,7 +803,7 @@
 
         <div class="tw-logo" data-tw-logo aria-hidden="true">
           <div class="tw-logo__row">
-            <img src="assets/img/logo-mark.webp?v=ac0a4f22" alt="" width="128" height="129" loading="lazy" decoding="async">
+            <img src="assets/img/logo-mark.webp?v=a4a1fa4f" alt="" width="128" height="129" loading="lazy" decoding="async" srcset="assets/img/logo-mark-72.webp?v=5c41d0fb 72w, assets/img/logo-mark-96.webp?v=aa01dd71 96w, assets/img/logo-mark.webp?v=a4a1fa4f 128w" sizes="108px">
             <span class="tw-logo__brand">
               <span class="tw-logo__brand-name">AGS</span>
               <span class="tw-logo__brand-sub">FIN CORPS</span>
@@ -1004,7 +998,7 @@
         <div>
           <a class="footer-brand" href="index.html">
             <span class="footer-brand__plate">
-              <img src="assets/img/logo-mark.webp?v=ac0a4f22" alt="" width="128" height="129" loading="lazy" decoding="async">
+              <img src="assets/img/logo-mark.webp?v=a4a1fa4f" alt="" width="128" height="129" loading="lazy" decoding="async" srcset="assets/img/logo-mark-72.webp?v=5c41d0fb 72w, assets/img/logo-mark-96.webp?v=aa01dd71 96w, assets/img/logo-mark.webp?v=a4a1fa4f 128w" sizes="108px">
             </span>
             <span class="brand__text">
               <span class="brand__name">AGS</span>

@@ -150,31 +150,32 @@
 
     /* Continuous drift while the deck is on screen (like the testimonial
        marquee): pauses for a few seconds after any touch, wheel or dot
-       interaction, and never runs under prefers-reduced-motion. */
-    if (hasObserver) {
-      var deckObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            inView = entry.isIntersecting;
-          });
-        },
-        { threshold: 0.25 }
-      );
-      deckObserver.observe(section);
-    }
-
+       interaction, and never runs under prefers-reduced-motion. The rAF
+       loop itself only runs while the deck can actually drift (mobile,
+       on screen, tab visible) instead of scheduling frames forever. */
+    var driftId = null;
     var driftLast = null;
+
+    var driftActive = function () {
+      return (
+        inView &&
+        !document.hidden &&
+        mobileQuery.matches &&
+        !reducedQuery.matches
+      );
+    };
+
     var drift = function (now) {
-      window.requestAnimationFrame(drift);
+      if (!driftActive()) {
+        driftId = null;
+        return;
+      }
+      driftId = window.requestAnimationFrame(drift);
       if (driftLast === null) driftLast = now;
       var elapsed = Math.min(50, now - driftLast);
       driftLast = now;
 
       if (
-        !inView ||
-        document.hidden ||
-        !mobileQuery.matches ||
-        reducedQuery.matches ||
         document.documentElement.classList.contains("is-navigating") ||
         Date.now() - lastInteract < 2500
       ) {
@@ -186,7 +187,53 @@
       deck.scrollLeft += (40 * elapsed) / 1000;
       if (deck.scrollLeft >= maxLeft - 1) deck.scrollLeft = 0;
     };
-    window.requestAnimationFrame(drift);
+
+    var startDrift = function () {
+      if (driftId === null && driftActive()) {
+        driftLast = null;
+        driftId = window.requestAnimationFrame(drift);
+      }
+    };
+
+    var stopDrift = function () {
+      if (driftId !== null) {
+        window.cancelAnimationFrame(driftId);
+        driftId = null;
+      }
+    };
+
+    if (hasObserver) {
+      var deckObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+            if (inView) startDrift();
+            else stopDrift();
+          });
+        },
+        { threshold: 0.25 }
+      );
+      deckObserver.observe(section);
+    }
+
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener("change", function () {
+        if (driftActive()) startDrift();
+        else stopDrift();
+      });
+    }
+    if (reducedQuery.addEventListener) {
+      reducedQuery.addEventListener("change", function () {
+        if (driftActive()) startDrift();
+        else stopDrift();
+      });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopDrift();
+      else startDrift();
+    });
+
+    startDrift();
 
     /* Start centred on the first card once fonts/layout settle. */
     var settle = function () {
