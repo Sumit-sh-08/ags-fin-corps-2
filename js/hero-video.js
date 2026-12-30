@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — hero-video.js
+   AGS Fin Corps — hero-video.js
    Plays the homepage hero background video (assets/video/hero-bg.mp4)
    while the hero is on screen, layered over the existing photo
    slideshow. The slideshow remains the fallback when playback is not
@@ -32,11 +32,14 @@
     if (attempt && attempt.catch) attempt.catch(function () {});
   };
 
+  var inView = false;
+
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
+          inView = entry.isIntersecting;
+          if (inView) {
             play();
           } else {
             video.pause();
@@ -47,6 +50,16 @@
     );
     observer.observe(hero);
   } else {
+    inView = true;
     play();
   }
+
+  /* Stop decoding a hidden tab's video; resume only if still on screen. */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      video.pause();
+    } else if (inView) {
+      play();
+    }
+  });
 })();

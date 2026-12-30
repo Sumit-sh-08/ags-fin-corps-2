@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — motion-loader.js
+   AGS Fin Corps — motion-loader.js
    Loads GSAP + ScrollTrigger only when the homepage's desktop pinned
    presentations can actually run (>= 961px, motion allowed). Phones,
    tablets and reduced-motion visitors keep the lightweight CSS/IO reveals

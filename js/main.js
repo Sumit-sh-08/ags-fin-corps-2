@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — main.js
+   AGS Fin Corps — main.js
    Navigation, sticky header, FAQ behaviour and scroll reveals, plus the
    premium motion layer: progress rail, kinetic headline, ambient hero
    canvas, pointer light, tilt/spotlight cards, magnetic buttons and

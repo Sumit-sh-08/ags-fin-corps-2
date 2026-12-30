@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — mutual-funds-scroll.js
+   AGS Fin Corps — mutual-funds-scroll.js
    Drives the Mutual Funds "What's included" pop-up card deck.
 
    As the visitor scrolls down, the card stage pins beneath the header and
@@ -82,6 +82,10 @@
     dots.forEach(function (dot, i) {
       dot.classList.toggle("is-lit", i <= index);
       dot.classList.toggle("is-current", i === index);
+    });
+
+    cards.forEach(function (card, i) {
+      card.classList.toggle("is-active", i === index);
     });
   };
 

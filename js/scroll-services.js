@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — scroll-services.js
+   AGS Fin Corps — scroll-services.js
    Pinned, scroll-scrubbed presentation of the four financial solutions.
    Desktop (>= 961px, no reduced motion): GSAP ScrollTrigger pins the stage
    and scrubs intro -> Mutual Funds -> GIFT City -> Insurance -> NRI Corner.

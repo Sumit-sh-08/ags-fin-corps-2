@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — scroll-light.js
+   AGS Fin Corps — scroll-light.js
    Scrolling spotlight for the Financial Solutions section: a single soft
    light behind the playcard visuals whose colour and position morph
    continuously with scroll progress through the four panels

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — tools.css
+   AGS Fin Corps — tools.css
    Financial tools page: tabbed calculator stage, range controls, dark
    result panels with donuts/charts, and the personalised plan studio.
    ========================================================================== */
@@ -201,6 +201,37 @@
   font-size: 1.04rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Manual amount entry (type a figure, slider follows) */
+.amount-entry {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px dashed rgba(23, 70, 44, 0.4);
+  color: var(--forest-deep);
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+}
+
+.amount-entry input {
+  width: 7.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.amount-entry input:focus {
+  outline: none;
+}
+
+.amount-entry:focus-within {
+  border-bottom-color: var(--gold);
 }
 
 .range-field__scale {
@@ -1082,6 +1113,260 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   .tool-tab .icon {
     width: 14px;
     height: 14px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SIP calculator (ET Money-style): mode toggle, legend, guide & FAQs
+   -------------------------------------------------------------------------- */
+
+/* Compact page heading + smaller calculator card */
+.sip-top {
+  padding-top: clamp(1.6rem, 3.5vw, 2.5rem);
+}
+
+.sip-top h1 {
+  margin-top: 0.55rem;
+  color: var(--forest-deep);
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+}
+
+#calculators {
+  padding-top: clamp(1.1rem, 2.5vw, 1.75rem);
+}
+
+#calculators .tool-stage {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+#calculators .tool-panel__inputs,
+#calculators .tool-panel__results {
+  padding: clamp(1.05rem, 2vw, 1.55rem);
+  gap: 1rem;
+}
+
+#calculators .result-hero__value {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+}
+
+#panel-sip .donut {
+  width: 148px;
+}
+
+.amount-entry--wide input {
+  width: 9.5rem;
+}
+
+.sip-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  margin-bottom: 1.4rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(232, 237, 227, 0.65);
+}
+
+.sip-mode__btn {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 240ms var(--ease), color 240ms var(--ease),
+    border-color 240ms var(--ease);
+}
+
+.sip-mode__btn:hover {
+  color: var(--forest-deep);
+}
+
+.sip-mode__btn.is-active {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--cream);
+  box-shadow: 0 10px 20px -14px rgba(11, 39, 22, 0.75);
+}
+
+.sip-mode__btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.sip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  justify-content: center;
+  margin-top: 0.9rem;
+  color: rgba(247, 243, 233, 0.72);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sip-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sip-legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.sip-legend__dot--invested {
+  background: #7ea98c;
+}
+
+.sip-legend__dot--gains {
+  background: var(--gold);
+}
+
+/* Stacked year-wise bar chart (invested + estimated returns) */
+.sip-bars-wrap svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sip-chart__grid {
+  stroke: rgba(247, 243, 233, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+  vector-effect: non-scaling-stroke;
+}
+
+.sip-chart__axis {
+  fill: rgba(247, 243, 233, 0.58);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sip-chart__value {
+  fill: var(--gold-soft);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.sip-bar--invested {
+  fill: #7ea98c;
+}
+
+/* Donut invested segment matches the bars and legend */
+#panel-sip .donut__seg--a {
+  stroke: #7ea98c;
+}
+
+.sip-bar--gains {
+  fill: var(--gold);
+}
+
+.sip-bars.is-primed .sip-bar-g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sip-bar-grow 750ms var(--ease) both;
+}
+
+@keyframes sip-bar-grow {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.sip-multiple {
+  margin-top: 0.35rem;
+  text-align: center;
+  color: var(--gold-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sip-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.sip-presets button {
+  padding: 0.32rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--muted-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 220ms var(--ease), color 220ms var(--ease),
+    border-color 220ms var(--ease);
+}
+
+.sip-presets button:hover {
+  border-color: var(--forest);
+  color: var(--forest-deep);
+}
+
+.sip-presets button.is-active {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--cream);
+}
+
+.sip-presets button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.sip-faq__list {
+  border-top: 1px solid var(--line);
+}
+
+.sip-faq__list details {
+  border-bottom: 1px solid var(--line);
+  padding: 1.1rem 0.25rem;
+}
+
+.sip-faq__list summary {
+  color: var(--forest-deep);
+  font-weight: 700;
+  font-size: 1.02rem;
+  cursor: pointer;
+}
+
+.sip-faq__list summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.sip-faq__list p {
+  margin-top: 0.6rem;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.68;
+}
+
+@media (max-width: 520px) {
+  .sip-mode__btn {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.76rem;
   }
 }
 

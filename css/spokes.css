@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — spokes.css
+   AGS Fin Corps — spokes.css
    Page-specific styles for Services, Insurance, Mutual Funds and Gift City.
    Kept in an external stylesheet so the Content-Security-Policy can stay
    strict (style-src 'self') on Netlify and other static hosts.
@@ -352,7 +352,7 @@
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
   padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(6.5rem, 9vw, 8rem);
-  background-image: url("../assets/img/insurance-family-hero.jpeg?v=6004bb73");
+  background-image: url("../assets/img/insurance-family-hero.webp?v=b9176bf3");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 25%;
@@ -368,21 +368,10 @@
     var(--cream);
 }
 
+/* Four covers in an even 2 × 2 grid — equal rows, no orphan card */
 .ins-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 1140px;
-}
-
-.ins-grid > .play-card {
-  grid-column: span 2;
-}
-
-.ins-grid > .play-card:nth-child(4) {
-  grid-column: 2 / span 2;
-}
-
-.ins-grid > .play-card:nth-child(5) {
-  grid-column: 4 / span 2;
 }
 
 .ins-grid .play-card__icon .icon {
@@ -402,20 +391,7 @@
   }
 
   .ins-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 780px;
-  }
-
-  .ins-grid > .play-card,
-  .ins-grid > .play-card:nth-child(4) {
-    grid-column: auto;
-  }
-
-  .ins-grid > .play-card:nth-child(5) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 100%;
-    max-width: calc(50% - 0.6rem);
+    max-width: 900px;
   }
 }
 
@@ -429,11 +405,6 @@
   .ins-grid {
     grid-template-columns: 1fr;
     max-width: 560px;
-  }
-
-  .ins-grid > .play-card:nth-child(5) {
-    grid-column: auto;
-    max-width: none;
   }
 }
 
@@ -518,7 +489,7 @@
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
   padding-block: calc(var(--overlay-header-h, 0px) + clamp(1.25rem, 2.1vw, 1.75rem)) clamp(1.25rem, 2.1vw, 1.75rem);
-  background-image: url("../assets/img/mutual-funds-hero.jpeg?v=caba578f");
+  background-image: url("../assets/img/mutual-funds-hero.webp?v=5b78698f");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 48%;
@@ -555,7 +526,7 @@
   overflow: hidden;
   min-height: clamp(420px, 34vw, 480px);
   background-color: #16324a;
-  background-image: url("../assets/img/giftcity-hero.jpeg?v=cfd3e4b3");
+  background-image: url("../assets/img/giftcity-hero.webp?v=bc0234ad");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 62%;
@@ -581,6 +552,153 @@
   }
 }
 
+/* GIFT City page — intro chips and offering cards (spokes.css also styles
+   the insurance grid; keep gift- prefix unique to this page) */
+.gift-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gift-chips li {
+  padding: 0.5rem 0.95rem;
+  border: 1px solid rgba(23, 70, 44, 0.25);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--forest);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.gift-offer__card {
+  display: flex;
+  flex-direction: column;
+  border-color: rgba(23, 70, 44, 0.16);
+  border-top: 4px solid var(--forest);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.gift-offer__tag {
+  align-self: flex-start;
+  margin-bottom: 0.85rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(198, 160, 71, 0.14);
+  color: var(--gold-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.gift-offer__card h3 {
+  font-size: clamp(1.2rem, 1.7vw, 1.4rem);
+  line-height: 1.3;
+  color: var(--forest-deep);
+}
+
+.gift-offer__for {
+  margin-top: 0.35rem;
+  color: var(--gold-ink);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.gift-offer__card p {
+  margin-top: 0.7rem;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.68;
+}
+
+.gift-offer__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gift-offer__list li {
+  position: relative;
+  padding-left: 2rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.gift-offer__list li::before {
+  content: "✓";
+  position: absolute;
+  top: 0.1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--cream);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gift-offer__note {
+  max-width: 72ch;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.gift-offer__note a {
+  color: var(--gold-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* NRI Corner page — plan cards reuse the gift-offer styles above */
+.nri-plan__link {
+  margin-top: auto;
+  padding-top: 1rem;
+  color: var(--forest);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nri-benefits__grid {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.nri-benefits__card {
+  background: #ffffff;
+  border-color: rgba(23, 70, 44, 0.16);
+  box-shadow: var(--shadow-sm);
+}
+
+.nri-benefits__card h3 {
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  line-height: 1.3;
+  color: var(--forest-deep);
+}
+
+.nri-benefits__card p {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
 /* --------------------------------------------------------------------------
    NRI Corner page — hero
    -------------------------------------------------------------------------- */
@@ -592,7 +710,7 @@
   width: 100%;
   min-height: clamp(420px, 34vw, 480px);
   background-color: var(--cream);
-  background-image: url("../assets/img/nri-hero.jpeg?v=48a91559");
+  background-image: url("../assets/img/nri-hero.webp?v=d8ea6ed2");
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center 15%;

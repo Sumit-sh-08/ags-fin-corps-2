@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — tools.js
+   AGS Fin Corps — tools.js
    Interactive financial tools: SIP growth, retirement corpus and home-loan
    EMI, plus the personalised Plan Studio (saved locally in the browser).
 
@@ -128,6 +128,27 @@
     "swp-monthly": function (v) { return formatINR(v); },
     "swp-years": function (v) { return pluralYears(v); },
     "swp-rate": function (v) { return percentLabel(v); },
+    "marriage-cost": function (v) { return compactINR(v); },
+    "marriage-years": function (v) { return pluralYears(v); },
+    "marriage-inflation": function (v) { return percentLabel(v); },
+    "marriage-return": function (v) { return percentLabel(v); },
+    "education-cost": function (v) { return compactINR(v); },
+    "education-years": function (v) { return pluralYears(v); },
+    "education-inflation": function (v) { return percentLabel(v); },
+    "education-return": function (v) { return percentLabel(v); },
+    "delay-monthly": function (v) { return formatINR(v); },
+    "delay-years": function (v) { return pluralYears(v); },
+    "delay-horizon": function (v) { return pluralYears(v); },
+    "delay-return": function (v) { return percentLabel(v); },
+    "ls-lumpsum": function (v) { return compactINR(v); },
+    "ls-monthly": function (v) { return formatINR(v); },
+    "ls-years": function (v) { return pluralYears(v); },
+    "ls-rate": function (v) { return percentLabel(v); },
+    "ls-stepup": function (v) { return v === 0 ? "No step-up" : v + "% each year"; },
+    "stp-amount": function (v) { return compactINR(v); },
+    "stp-years": function (v) { return pluralYears(v); },
+    "stp-debt-rate": function (v) { return percentLabel(v); },
+    "stp-equity-rate": function (v) { return percentLabel(v); },
     "plan-horizon": function (v) { return pluralYears(v); },
     "plan-target": function (v) { return compactINR(v); },
     "plan-capacity": function (v) { return formatINR(v); }
@@ -137,6 +158,26 @@
     var out = el(input.id + "-out");
     var format = outputFormatters[input.id];
     if (out && format) out.textContent = format(parseFloat(input.value));
+
+    /* Keep manual amount entries in step with their sliders (unless the
+       visitor is typing in one right now) */
+    var manualIds = {
+      "sip-monthly": "sip-amount-input",
+      "swp-monthly": "swp-monthly-input",
+      "swp-corpus": "swp-corpus-input",
+      "marriage-cost": "marriage-cost-input",
+      "education-cost": "education-cost-input",
+      "delay-monthly": "delay-monthly-input",
+      "ls-lumpsum": "ls-lumpsum-input",
+      "ls-monthly": "ls-monthly-input",
+      "stp-amount": "stp-amount-input"
+    };
+    if (manualIds[input.id]) {
+      var manual = el(manualIds[input.id]);
+      if (manual && doc.activeElement !== manual) {
+        manual.value = formatINR(parseFloat(input.value)).slice(1);
+      }
+    }
   };
 
   var syncAllRanges = function () {
@@ -189,11 +230,14 @@
      ================================================================== */
 
   var calcSip = function (monthly, years, annualRate, stepUpPct) {
-    var rate = annualRate / 100 / 12;
+    /* Effective monthly rate: (1 + annual)^(1/12) − 1, so 12 monthly
+       compounding periods reproduce the assumed annual return exactly */
+    var rate = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
     var months = Math.round(years * 12);
     var balance = 0;
     var invested = 0;
     var yearly = [];
+    var yearlyInvested = [];
     var month;
 
     for (month = 1; month <= months; month += 1) {
@@ -203,95 +247,291 @@
       balance = (balance + contribution) * (1 + rate);
       invested += contribution;
 
-      if (month % 12 === 0) yearly.push(balance);
+      if (month % 12 === 0) {
+        yearly.push(balance);
+        yearlyInvested.push(invested);
+      }
     }
 
     return {
       corpus: balance,
       invested: invested,
       gains: balance - invested,
-      yearly: yearly
+      yearly: yearly,
+      yearlyInvested: yearlyInvested
     };
   };
 
-  var curveLine = el("sip-line");
-  var curveArea = el("sip-area");
-  var curveTip = el("sip-tip");
-  var curvePrimed = false;
+  /* Year-wise stacked bars (ET Money style): invested at the bottom,
+     estimated returns stacked on top, final value labelled */
+  var barsGroup = el("sip-bars");
+  var barsPrimed = false;
 
-  var updateCurve = function (yearly) {
-    if (!curveLine || !curveArea || !curveTip || !yearly.length) return;
+  var renderStackedBars = function (group, bottomArr, totalArr, titleFor) {
+    if (!group || !totalArr.length) return;
 
-    var max = yearly[yearly.length - 1];
-    var count = yearly.length;
-    var parts = ["M 0 250"];
-    var lastY = 250;
+    var plotL = 56;
+    var plotR = 590;
+    var plotT = 36;
+    var plotB = 222;
+    var plotH = plotB - plotT;
+    var max = 0;
+    var count = totalArr.length;
+    var slot = (plotR - plotL) / count;
+    var barW = Math.max(4, Math.min(30, slot * 0.62));
+    var labelEvery = count <= 10 ? 1 : Math.ceil(count / 8);
+    var parts = [];
+    var i;
     var k;
 
+    for (k = 0; k < count; k += 1) {
+      if (totalArr[k] > max) max = totalArr[k];
+    }
     if (max <= 0) max = 1;
 
+    for (i = 0; i <= 5; i += 1) {
+      var gy = plotB - (i * plotH) / 5;
+      parts.push(
+        '<line class="sip-chart__grid" x1="' + plotL + '" y1="' + gy.toFixed(1) +
+          '" x2="' + plotR + '" y2="' + gy.toFixed(1) + '"/>'
+      );
+      parts.push(
+        '<text class="sip-chart__axis" x="' + (plotL - 8) + '" y="' +
+          (gy + 4).toFixed(1) + '" text-anchor="end">' +
+          (i === 0 ? "0" : compactINR((max * i) / 5)) +
+          "</text>"
+      );
+    }
+
     for (k = 0; k < count; k += 1) {
-      var x = ((k + 1) / count) * 600;
-      var y = 250 - (yearly[k] / max) * 186;
+      var bottomK = bottomArr && bottomArr[k] ? bottomArr[k] : 0;
+      var hBottom = (bottomK / max) * plotH;
+      var hTotal = (totalArr[k] / max) * plotH;
+      var x = plotL + slot * k + (slot - barW) / 2;
+      var yTop = plotB - hTotal;
+      var yMid = plotB - hBottom;
+      var cx = x + barW / 2;
 
-      lastY = y;
-      parts.push("L " + x.toFixed(1) + " " + y.toFixed(1));
+      parts.push('<g class="sip-bar-g">');
+      parts.push("<title>" + titleFor(k, bottomK, Math.max(0, totalArr[k] - bottomK)) + "</title>");
+      if (hBottom > 0) {
+        parts.push(
+          '<rect class="sip-bar sip-bar--invested" x="' + x.toFixed(1) +
+            '" y="' + yMid.toFixed(1) + '" width="' + barW.toFixed(1) +
+            '" height="' + hBottom.toFixed(1) + '" rx="2"/>'
+        );
+      }
+      if (hTotal > hBottom) {
+        parts.push(
+          '<rect class="sip-bar sip-bar--gains" x="' + x.toFixed(1) +
+            '" y="' + yTop.toFixed(1) + '" width="' + barW.toFixed(1) +
+            '" height="' + (hTotal - hBottom).toFixed(1) + '" rx="2"/>'
+        );
+      }
+      if (k % labelEvery === 0 || k === count - 1) {
+        parts.push(
+          '<text class="sip-chart__axis" x="' + cx.toFixed(1) + '" y="' +
+            (plotB + 18) + '" text-anchor="middle">' + (k + 1) + "Y</text>"
+        );
+      }
+      if (k === count - 1) {
+        parts.push(
+          '<text class="sip-chart__value" x="' + cx.toFixed(1) + '" y="' +
+            (yTop - 8).toFixed(1) + '" text-anchor="middle">' +
+            compactINR(totalArr[k]) +
+            "</text>"
+        );
+      }
+      parts.push("</g>");
     }
 
-    var path = parts.join(" ");
-
-    curveLine.setAttribute("d", path);
-    curveArea.setAttribute("d", path + " L 600 250 Z");
-    curveTip.setAttribute("cx", "594");
-    curveTip.setAttribute("cy", lastY.toFixed(1));
+    group.innerHTML = parts.join("");
   };
 
-  var primeCurve = function () {
-    if (curvePrimed || !curveLine || reducedMotion) return;
+  var updateBars = function (yearly, yearlyInvested) {
+    renderStackedBars(barsGroup, yearlyInvested, yearly, function (k, invested, gains) {
+      return "Year " + (k + 1) + ": " + formatINR(invested) +
+        " invested, " + formatINR(gains) + " estimated returns";
+    });
+  };
 
-    try {
-      var length = curveLine.getTotalLength();
-      if (!length) return;
+  var primeBars = function () {
+    if (barsPrimed || !barsGroup || reducedMotion) return;
+    barsPrimed = true;
+    barsGroup.classList.add("is-primed");
+    updateSip();
+    window.setTimeout(function () {
+      barsGroup.classList.remove("is-primed");
+    }, 1300);
+  };
 
-      curvePrimed = true;
-      curveLine.style.strokeDasharray = length + " " + length;
-      curveLine.style.strokeDashoffset = String(length);
+  /* Manual amount entry: typing a figure drives the slider (and the
+     calculation); values are clamped to the slider range for the mode */
+  var sipAmountInput = el("sip-amount-input");
+  if (sipAmountInput) {
+    var commitManualAmount = function (format) {
+      var slider = el("sip-monthly");
+      if (!slider) return;
 
-      /* Force a layout so the transition below actually runs. */
-      curveLine.getBoundingClientRect();
+      var value = parseFloat(
+        sipAmountInput.value.replace(/[^0-9.]/g, "")
+      );
 
-      curveLine.style.transition = "stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1)";
-      curveLine.style.strokeDashoffset = "0";
+      if (isNaN(value)) {
+        syncRange(slider);
+        syncOutput(slider);
+        return;
+      }
 
-      window.setTimeout(function () {
-        curveLine.style.transition = "";
-        curveLine.style.strokeDasharray = "";
-        curveLine.style.strokeDashoffset = "";
-      }, 1300);
-    } catch (error) {
-      curvePrimed = true;
+      value = Math.min(
+        parseFloat(slider.max),
+        Math.max(parseFloat(slider.min), value)
+      );
+      slider.value = String(value);
+      value = parseFloat(slider.value); /* adopt slider's step-snapped value */
+      syncRange(slider);
+      syncOutput(slider);
+      updateSip();
+
+      if (format) sipAmountInput.value = formatINR(value).slice(1);
+    };
+
+    sipAmountInput.addEventListener("input", function () {
+      commitManualAmount(false);
+    });
+    sipAmountInput.addEventListener("change", function () {
+      commitManualAmount(true);
+    });
+    sipAmountInput.addEventListener("blur", function () {
+      commitManualAmount(true);
+    });
+  }
+
+  /* Quick duration presets (5Y / 10Y / 15Y / 20Y / 30Y chips) */
+  doc.querySelectorAll("[data-sip-years]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = el("sip-years");
+      if (!input) return;
+      input.value = btn.getAttribute("data-sip-years");
+      syncRange(input);
+      syncOutput(input);
+      updateSip();
+    });
+  });
+
+  /* Mode toggle (ET Money style): start from a known monthly SIP, or
+     solve the monthly SIP needed to reach a goal amount */
+  var sipMode = "amount";
+  var sipModeValues = { amount: 25000, goal: 5000000 };
+  var sipModeRanges = {
+    amount: {
+      min: 500, max: 200000, step: 500,
+      label: "Monthly investment", scaleMin: "₹500", scaleMax: "₹2 L"
+    },
+    goal: {
+      min: 100000, max: 10000000, step: 10000,
+      label: "Goal amount", scaleMin: "₹1 L", scaleMax: "₹1 Cr"
     }
   };
+
+  var solveSipForGoal = function (goal, years, annualRate, stepUpPct) {
+    var lo = 0;
+    var hi = Math.max(goal, 1);
+    var guard = 0;
+
+    while (calcSip(hi, years, annualRate, stepUpPct).corpus < goal && guard < 40) {
+      hi *= 2;
+      guard += 1;
+    }
+    for (guard = 0; guard < 60; guard += 1) {
+      var mid = (lo + hi) / 2;
+      if (calcSip(mid, years, annualRate, stepUpPct).corpus < goal) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return Math.round((lo + hi) / 2);
+  };
+
+  var setSipMode = function (mode) {
+    if (!sipModeRanges[mode]) return;
+    var input = el("sip-monthly");
+    if (!input) return;
+
+    sipModeValues[sipMode] = parseFloat(input.value);
+    sipMode = mode;
+
+    var range = sipModeRanges[mode];
+    input.min = String(range.min);
+    input.max = String(range.max);
+    input.step = String(range.step);
+    input.value = String(sipModeValues[mode]);
+
+    var label = el("sip-monthly-label");
+    if (label) label.textContent = range.label;
+    var manual = el("sip-amount-input");
+    if (manual) manual.setAttribute("aria-label", range.label + " amount");
+    var scaleMin = el("sip-min-label");
+    if (scaleMin) scaleMin.textContent = range.scaleMin;
+    var scaleMax = el("sip-max-label");
+    if (scaleMax) scaleMax.textContent = range.scaleMax;
+
+    doc.querySelectorAll("[data-sip-mode]").forEach(function (btn) {
+      var isActive = btn.getAttribute("data-sip-mode") === mode;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    syncRange(input);
+    syncOutput(input);
+    updateSip();
+  };
+
+  doc.querySelectorAll("[data-sip-mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setSipMode(btn.getAttribute("data-sip-mode"));
+    });
+  });
 
   var updateSip = function () {
-    var monthly = num("sip-monthly");
+    var amount = num("sip-monthly");
     var years = num("sip-years");
     var rate = num("sip-rate");
     var stepUp = num("sip-stepup");
+    var goalMode = sipMode === "goal";
 
+    var monthly = goalMode
+      ? solveSipForGoal(amount, years, rate, stepUp)
+      : amount;
     var result = calcSip(monthly, years, rate, stepUp);
     var gainsPct =
       result.corpus > 0 ? (result.gains / result.corpus) * 100 : 0;
 
-    tweenText(el("sip-corpus"), result.corpus, formatINR);
+    var heroLabel = el("sip-hero-label");
+    if (heroLabel) {
+      heroLabel.textContent = goalMode
+        ? "Monthly SIP needed"
+        : "Estimated corpus";
+    }
+
+    tweenText(
+      el("sip-corpus"),
+      goalMode ? monthly : result.corpus,
+      formatINR
+    );
     tweenText(el("sip-invested"), result.invested, formatINR);
     tweenText(el("sip-gains"), result.gains, formatINR);
     tweenText(el("sip-gains-pct"), gainsPct, function (value) {
       return Math.round(value) + "%";
     });
 
-    var horizon = el("sip-horizon");
-    if (horizon) horizon.textContent = pluralYears(years);
+    var hint = el("sip-hero-hint");
+    if (hint) {
+      hint.textContent = goalMode
+        ? "to reach " + formatINR(amount) + " in " + pluralYears(years)
+        : "at the end of " + pluralYears(years);
+    }
 
     var end = el("sip-curve-end");
     if (end) {
@@ -304,17 +544,41 @@
       result.corpus > 0 ? result.gains / result.corpus : 0
     );
 
-    updateCurve(result.yearly);
+    updateBars(result.yearly, result.yearlyInvested);
+
+    var multiple = el("sip-multiple");
+    if (multiple) {
+      var ratio =
+        result.invested > 0 ? result.corpus / result.invested : 0;
+      multiple.textContent =
+        "₹1 invested → ₹" +
+        (Math.round(ratio * 100) / 100) +
+        " estimated";
+    }
+
+    doc.querySelectorAll("[data-sip-years]").forEach(function (btn) {
+      var isActive = parseFloat(btn.getAttribute("data-sip-years")) === years;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
 
     announce(
       "sip",
-      "Estimated corpus " +
-        formatINR(result.corpus) +
-        " from " +
-        formatINR(result.invested) +
-        " invested over " +
-        pluralYears(years) +
-        "."
+      goalMode
+        ? "Invest " +
+            formatINR(monthly) +
+            " monthly to reach " +
+            formatINR(amount) +
+            " in " +
+            pluralYears(years) +
+            "."
+        : "Estimated corpus " +
+            formatINR(result.corpus) +
+            " from " +
+            formatINR(result.invested) +
+            " invested over " +
+            pluralYears(years) +
+            "."
     );
   };
 
@@ -513,8 +777,8 @@
      ================================================================== */
 
   var calcSwp = function (corpus, monthly, years, annualRate) {
-    var rate = annualRate / 100 / 12;
-    var months = years * 12;
+    var rate = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
+    var months = Math.round(years * 12);
     var growth = Math.pow(1 + rate, months);
 
     var remaining =
@@ -534,12 +798,110 @@
       depletionMonths = corpus / monthly;
     }
 
+    /* Year-wise path for the stacked bars: corpus remaining at each year
+       end, plus cumulative withdrawals up to that year */
+    var balance = corpus;
+    var cumulativeWithdrawn = 0;
+    var yearlyRemaining = [];
+    var yearlyWithdrawn = [];
+    var month;
+    for (month = 1; month <= months; month += 1) {
+      if (balance > 0) {
+        var withdrawal = Math.min(monthly, balance);
+        cumulativeWithdrawn += withdrawal;
+        balance = (balance - withdrawal) * (1 + rate);
+        if (balance < 0.5) balance = 0;
+      }
+      if (month % 12 === 0) {
+        yearlyRemaining.push(balance);
+        yearlyWithdrawn.push(cumulativeWithdrawn);
+      }
+    }
+
     return {
       remaining: remaining,
       withdrawn: monthly * Math.min(months, depletionMonths),
-      lastsYears: depletionMonths / 12
+      lastsYears: depletionMonths / 12,
+      yearlyRemaining: yearlyRemaining,
+      yearlyWithdrawn: yearlyWithdrawn
     };
   };
+
+  /* Year-wise stacked bars for SWP: corpus remaining (bottom) +
+     cumulative withdrawals (top), mirroring the SIP chart */
+  var swpBarsGroup = el("swp-bars");
+  var swpBarsPrimed = false;
+
+  var updateSwpBars = function (result) {
+    var totals = result.yearlyRemaining.map(function (remaining, k) {
+      return remaining + result.yearlyWithdrawn[k];
+    });
+    renderStackedBars(
+      swpBarsGroup,
+      result.yearlyRemaining,
+      totals,
+      function (k, remaining, withdrawn) {
+        return "Year " + (k + 1) + ": " + formatINR(remaining) +
+          " corpus left, " + formatINR(withdrawn) + " withdrawn so far";
+      }
+    );
+  };
+
+  var primeSwpBars = function () {
+    if (swpBarsPrimed || !swpBarsGroup || reducedMotion) return;
+    swpBarsPrimed = true;
+    swpBarsGroup.classList.add("is-primed");
+    updateSwp();
+    window.setTimeout(function () {
+      swpBarsGroup.classList.remove("is-primed");
+    }, 1300);
+  };
+
+  /* Manual entries for corpus and monthly withdrawal (slider follows) */
+  [
+    ["swp-corpus", "swp-corpus-input"],
+    ["swp-monthly", "swp-monthly-input"]
+  ].forEach(function (pair) {
+    var manual = el(pair[1]);
+    if (!manual) return;
+
+    var commit = function (format) {
+      var slider = el(pair[0]);
+      if (!slider) return;
+      var value = parseFloat(manual.value.replace(/[^0-9.]/g, ""));
+      if (isNaN(value)) {
+        syncRange(slider);
+        syncOutput(slider);
+        return;
+      }
+      value = Math.min(
+        parseFloat(slider.max),
+        Math.max(parseFloat(slider.min), value)
+      );
+      slider.value = String(value);
+      value = parseFloat(slider.value);
+      syncRange(slider);
+      syncOutput(slider);
+      updateSwp();
+      if (format) manual.value = formatINR(value).slice(1);
+    };
+
+    manual.addEventListener("input", function () { commit(false); });
+    manual.addEventListener("change", function () { commit(true); });
+    manual.addEventListener("blur", function () { commit(true); });
+  });
+
+  /* Quick duration presets for SWP */
+  doc.querySelectorAll("[data-swp-years]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = el("swp-years");
+      if (!input) return;
+      input.value = btn.getAttribute("data-swp-years");
+      syncRange(input);
+      syncOutput(input);
+      updateSwp();
+    });
+  });
 
   var updateSwp = function () {
     var years = num("swp-years");
@@ -564,6 +926,23 @@
     var horizon = el("swp-horizon");
     if (horizon) horizon.textContent = pluralYears(years);
 
+    updateSwpBars(result);
+
+    var multiple = el("swp-multiple");
+    var startingCorpus = num("swp-corpus");
+    if (multiple && startingCorpus > 0) {
+      var ratio = Math.round((result.withdrawn / startingCorpus) * 100) / 100;
+      multiple.textContent =
+        "Withdrawals = " + ratio + "× your starting corpus";
+    }
+
+    doc.querySelectorAll("[data-swp-years]").forEach(function (btn) {
+      var isActive =
+        parseFloat(btn.getAttribute("data-swp-years")) === years;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
     announce(
       "swp",
       "Estimated corpus left " +
@@ -573,6 +952,326 @@
         " of withdrawals."
     );
   };
+
+
+  /* ==================================================================
+     4b. Goal calculators (Marriage / Education), SIP Delay,
+         Lumpsum + SIP, and STP — same panel design as SIP/SWP
+     ================================================================== */
+
+  var calcGoal = function (costToday, years, inflationPct, returnPct) {
+    var safeYears = Math.max(1, years);
+    var futureCost = costToday * Math.pow(1 + inflationPct / 100, safeYears);
+    var monthly = solveSipForGoal(futureCost, safeYears, returnPct, 0);
+    var result = calcSip(monthly, safeYears, returnPct, 0);
+    return {
+      futureCost: futureCost,
+      monthly: monthly,
+      invested: result.invested,
+      gains: result.gains,
+      yearly: result.yearly,
+      yearlyInvested: result.yearlyInvested
+    };
+  };
+
+  var updateGoalCalc = function (prefix, announceKey) {
+    var years = Math.max(1, num(prefix + "-years"));
+    var result = calcGoal(
+      num(prefix + "-cost"),
+      years,
+      num(prefix + "-inflation"),
+      num(prefix + "-return")
+    );
+
+    tweenText(el(prefix + "-monthly"), result.monthly, formatINR);
+    tweenText(el(prefix + "-invested"), result.invested, formatINR);
+    tweenText(el(prefix + "-gains"), result.gains, formatINR);
+
+    var futureLine = el(prefix + "-future-line");
+    if (futureLine) {
+      futureLine.textContent =
+        "Future cost in " + pluralYears(years) + ": " + formatINR(result.futureCost);
+    }
+
+    renderStackedBars(
+      el(prefix + "-bars"),
+      result.yearlyInvested,
+      result.yearly,
+      function (k, invested, gains) {
+        return "Year " + (k + 1) + ": " + formatINR(invested) +
+          " invested, " + formatINR(gains) + " estimated returns";
+      }
+    );
+
+    doc.querySelectorAll('[data-preset-for="' + prefix + '-years"]').forEach(function (btn) {
+      var isActive = parseFloat(btn.getAttribute("data-preset-value")) === years;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    announce(
+      announceKey,
+      "Monthly investment needed " + formatINR(result.monthly) +
+        " to reach " + formatINR(result.futureCost) +
+        " in " + pluralYears(years) + "."
+    );
+  };
+
+  var updateMarriage = function () { updateGoalCalc("marriage", "marriage"); };
+  var updateEducation = function () { updateGoalCalc("education", "education"); };
+
+  var updateDelay = function () {
+    var monthly = num("delay-monthly");
+    var delay = Math.max(0, num("delay-years"));
+    var horizon = Math.max(1, num("delay-horizon"));
+    var rate = num("delay-return");
+
+    var now = calcSip(monthly, horizon, rate, 0);
+    var delayedCalc = calcSip(monthly, Math.max(0, horizon - delay), rate, 0);
+    var delayedCorpus =
+      delayedCalc.yearly.length > 0
+        ? delayedCalc.yearly[delayedCalc.yearly.length - 1]
+        : 0;
+    var costOfDelay = Math.max(0, now.corpus - delayedCorpus);
+
+    var yearlyDelayed = now.yearly.map(function (_, k) {
+      return k < delay ? 0 : delayedCalc.yearly[k - delay] || 0;
+    });
+
+    tweenText(el("delay-corpus-now"), now.corpus, formatINR);
+    tweenText(el("delay-corpus-late"), delayedCorpus, formatINR);
+    tweenText(el("delay-cost"), costOfDelay, formatINR);
+
+    var line = el("delay-line");
+    if (line) {
+      var pctLost = now.corpus > 0 ? Math.round((costOfDelay / now.corpus) * 100) : 0;
+      line.textContent =
+        "Starting " + delay + (delay === 1 ? " year" : " years") +
+        " late costs about " + pctLost + "% of your potential corpus";
+    }
+
+    renderStackedBars(
+      el("delay-bars"),
+      yearlyDelayed,
+      now.yearly,
+      function (k, delayed, extra) {
+        return "Year " + (k + 1) + ": " + formatINR(delayed) +
+          " if delayed, " + formatINR(extra) + " extra from starting today";
+      }
+    );
+
+    doc.querySelectorAll('[data-preset-for="delay-horizon"]').forEach(function (btn) {
+      var isActive = parseFloat(btn.getAttribute("data-preset-value")) === horizon;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    announce(
+      "delay",
+      "Starting today builds " + formatINR(now.corpus) +
+        "; delaying " + pluralYears(delay) + " leaves " + formatINR(delayedCorpus) + "."
+    );
+  };
+
+  var calcLumpsumSip = function (lumpsum, monthly, years, annualRate, stepUpPct) {
+    var rate = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
+    var months = Math.round(Math.max(0, years) * 12);
+    var balance = lumpsum;
+    var invested = lumpsum;
+    var yearly = [];
+    var yearlyInvested = [];
+    var month;
+
+    for (month = 1; month <= months; month += 1) {
+      var contribution =
+        monthly * Math.pow(1 + stepUpPct / 100, Math.floor((month - 1) / 12));
+      balance = (balance + contribution) * (1 + rate);
+      invested += contribution;
+      if (month % 12 === 0) {
+        yearly.push(balance);
+        yearlyInvested.push(invested);
+      }
+    }
+
+    return {
+      corpus: balance,
+      invested: invested,
+      gains: balance - invested,
+      yearly: yearly,
+      yearlyInvested: yearlyInvested
+    };
+  };
+
+  var updateLumpsumSip = function () {
+    var years = Math.max(1, num("ls-years"));
+    var result = calcLumpsumSip(
+      num("ls-lumpsum"),
+      num("ls-monthly"),
+      years,
+      num("ls-rate"),
+      num("ls-stepup")
+    );
+
+    tweenText(el("ls-corpus"), result.corpus, formatINR);
+    tweenText(el("ls-invested"), result.invested, formatINR);
+    tweenText(el("ls-gains"), result.gains, formatINR);
+
+    var horizon = el("ls-horizon");
+    if (horizon) horizon.textContent = pluralYears(years);
+
+    renderStackedBars(
+      el("ls-bars"),
+      result.yearlyInvested,
+      result.yearly,
+      function (k, invested, gains) {
+        return "Year " + (k + 1) + ": " + formatINR(invested) +
+          " invested, " + formatINR(gains) + " estimated returns";
+      }
+    );
+
+    doc.querySelectorAll('[data-preset-for="ls-years"]').forEach(function (btn) {
+      var isActive = parseFloat(btn.getAttribute("data-preset-value")) === years;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    announce(
+      "lumpsum-sip",
+      "Estimated corpus " + formatINR(result.corpus) +
+        " from " + formatINR(result.invested) + " invested over " +
+        pluralYears(years) + "."
+    );
+  };
+
+  var calcStp = function (amount, years, debtPct, equityPct) {
+    var safeYears = Math.max(1, years);
+    var months = Math.round(safeYears * 12);
+    var monthlyTransfer = months > 0 ? amount / months : amount;
+    var debtRate = Math.pow(1 + debtPct / 100, 1 / 12) - 1;
+    var equityRate = Math.pow(1 + equityPct / 100, 1 / 12) - 1;
+    var debtBalance = amount;
+    var equityBalance = 0;
+    var moved = 0;
+    var yearlyMoved = [];
+    var yearlyTotal = [];
+    var month;
+
+    for (month = 1; month <= months; month += 1) {
+      var transfer = Math.min(monthlyTransfer, debtBalance);
+      debtBalance -= transfer;
+      equityBalance += transfer;
+      moved += transfer;
+      debtBalance *= 1 + debtRate;
+      equityBalance *= 1 + equityRate;
+      if (month % 12 === 0) {
+        yearlyMoved.push(moved);
+        yearlyTotal.push(equityBalance + debtBalance);
+      }
+    }
+
+    return {
+      equity: equityBalance,
+      debtLeft: debtBalance,
+      total: equityBalance + debtBalance,
+      gains: equityBalance + debtBalance - amount,
+      yearlyMoved: yearlyMoved,
+      yearlyTotal: yearlyTotal
+    };
+  };
+
+  var updateStp = function () {
+    var years = Math.max(1, num("stp-years"));
+    var amount = num("stp-amount");
+    var result = calcStp(
+      amount,
+      years,
+      num("stp-debt-rate"),
+      num("stp-equity-rate")
+    );
+
+    tweenText(el("stp-equity"), result.equity, formatINR);
+    tweenText(el("stp-total"), result.total, formatINR);
+    tweenText(el("stp-gains"), result.gains, formatINR);
+
+    var line = el("stp-line");
+    if (line && amount > 0) {
+      var ratio = Math.round((result.equity / amount) * 100) / 100;
+      line.textContent = "₹1 moved to equity → ₹" + ratio + " estimated";
+    }
+
+    renderStackedBars(
+      el("stp-bars"),
+      result.yearlyMoved,
+      result.yearlyTotal,
+      function (k, moved, gains) {
+        return "Year " + (k + 1) + ": " + formatINR(moved) +
+          " moved to equity, " + formatINR(gains) + " estimated gains";
+      }
+    );
+
+    doc.querySelectorAll('[data-preset-for="stp-years"]').forEach(function (btn) {
+      var isActive = parseFloat(btn.getAttribute("data-preset-value")) === years;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+
+    announce(
+      "stp",
+      "Equity corpus " + formatINR(result.equity) +
+        " after transferring over " + pluralYears(years) + "."
+    );
+  };
+
+  /* Manual amount entries + duration presets for the calculators above.
+     Committing a typed figure sets the slider and fires its input event,
+     so the shared panel updater runs exactly as if the slider moved. */
+  var bindManualAmount = function (sliderId, manualId) {
+    var manual = el(manualId);
+    if (!manual) return;
+    var commit = function (format) {
+      var slider = el(sliderId);
+      if (!slider) return;
+      var value = parseFloat(manual.value.replace(/[^0-9.]/g, ""));
+      if (isNaN(value)) {
+        syncRange(slider);
+        syncOutput(slider);
+        return;
+      }
+      value = Math.min(
+        parseFloat(slider.max),
+        Math.max(parseFloat(slider.min), value)
+      );
+      slider.value = String(value);
+      value = parseFloat(slider.value);
+      syncRange(slider);
+      syncOutput(slider);
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      if (format) manual.value = formatINR(value).slice(1);
+    };
+    manual.addEventListener("input", function () { commit(false); });
+    manual.addEventListener("change", function () { commit(true); });
+    manual.addEventListener("blur", function () { commit(true); });
+  };
+
+  [
+    ["marriage-cost", "marriage-cost-input"],
+    ["education-cost", "education-cost-input"],
+    ["delay-monthly", "delay-monthly-input"],
+    ["ls-lumpsum", "ls-lumpsum-input"],
+    ["ls-monthly", "ls-monthly-input"],
+    ["stp-amount", "stp-amount-input"]
+  ].forEach(function (pair) { bindManualAmount(pair[0], pair[1]); });
+
+  doc.querySelectorAll("[data-preset-for]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = el(btn.getAttribute("data-preset-for"));
+      if (!target) return;
+      target.value = btn.getAttribute("data-preset-value");
+      syncRange(target);
+      syncOutput(target);
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
 
   /* ==================================================================
      5. Tabs
@@ -586,7 +1285,12 @@
     sip: updateSip,
     retire: updateRetire,
     loan: updateLoan,
-    swp: updateSwp
+    swp: updateSwp,
+    marriage: updateMarriage,
+    education: updateEducation,
+    delay: updateDelay,
+    "lumpsum-sip": updateLumpsumSip,
+    stp: updateStp
   };
 
   var selectTab = function (tab, moveFocus) {
@@ -926,7 +1630,7 @@
 
   var buildPlanDraft = function (state, allocation, suggestedSip, score) {
     return [
-      "I built a plan snapshot on the AGS Fin Corp tools page:",
+      "I built a plan snapshot on the AGS Fin Corps tools page:",
       "",
       "Goal: " + GOAL_LABELS[state.goal],
       "Risk profile: " + RISK_LABELS[state.risk],
@@ -1121,16 +1825,21 @@
     updateRetire();
     updateLoan();
     updateSwp();
+    updateMarriage();
+    updateEducation();
+    updateDelay();
+    updateLumpsumSip();
+    updateStp();
 
-    /* Draw the growth curve when the stage first scrolls into view. */
-    if (hasObserver && curveLine) {
+    /* Grow the bars in when the stage first scrolls into view. */
+    if (hasObserver && barsGroup) {
       var stage = doc.querySelector(".tool-stage");
       if (stage) {
         var stageObserver = new IntersectionObserver(
           function (entries) {
             entries.forEach(function (entry) {
               if (!entry.isIntersecting) return;
-              primeCurve();
+              primeBars();
               stageObserver.disconnect();
             });
           },
@@ -1138,7 +1847,27 @@
         );
         stageObserver.observe(stage);
       } else {
-        primeCurve();
+        primeBars();
+      }
+    }
+
+    /* Grow the SWP bars in when the stage first scrolls into view. */
+    if (hasObserver && swpBarsGroup) {
+      var swpStage = doc.querySelector(".tool-stage");
+      if (swpStage) {
+        var swpStageObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              primeSwpBars();
+              swpStageObserver.disconnect();
+            });
+          },
+          { threshold: 0.25 }
+        );
+        swpStageObserver.observe(swpStage);
+      } else {
+        primeSwpBars();
       }
     }
   };

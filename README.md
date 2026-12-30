@@ -1,6 +1,6 @@
-# AGS Fin Corp — website
+# AGS Fin Corps — website
 
-A fast, mobile-first marketing site for **AGS Fin Corp**. Built with plain HTML, CSS and vanilla JavaScript — no frameworks, no build step, no external CDNs, fonts or trackers.
+A fast, mobile-first marketing site for **AGS Fin Corps**. Built with plain HTML, CSS and vanilla JavaScript — no frameworks, no build step, no external CDNs, fonts or trackers.
 
 The design uses the firm's deep-green and gold identity, with a calm, privacy-first tone and clear calls to action.
 

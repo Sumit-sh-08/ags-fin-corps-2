@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — live-ticker.js
+   AGS Fin Corps — live-ticker.js
    Live Nifty 50, Sensex and MCX Gold values for the Mutual Funds artwork
    tiles on the homepage Financial Solutions panel, plus indexed
    performance lines drawn over the chart box printed in the artwork.
@@ -244,12 +244,19 @@
     timer = window.setInterval(refresh, REFRESH_MS);
   };
 
+  var stop = function () {
+    if (!timer) return;
+    window.clearInterval(timer);
+    timer = null;
+  };
+
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           inView = entry.isIntersecting;
           if (inView) start();
+          else stop();
         });
       },
       { threshold: 0.15, rootMargin: "800px 0px 800px 0px" }

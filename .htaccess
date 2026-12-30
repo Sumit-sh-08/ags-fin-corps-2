@@ -1,5 +1,5 @@
 # ==========================================================================
-# AGS Fin Corp — Apache configuration (.htaccess)
+# AGS Fin Corps — Apache configuration (.htaccess)
 # Optional: use this file on Apache/cPanel hosting. Netlify users can ignore it
 # and use the "_headers" file instead.
 # ==========================================================================
@@ -41,6 +41,13 @@ ErrorDocument 404 /404.html
   AddOutputFilterByType DEFLATE image/svg+xml
 </IfModule>
 
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json
+  AddOutputFilterByType BROTLI_COMPRESS application/xml application/manifest+json
+  AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
+</IfModule>
+
 # --------------------------------------------------------------------------
 # Browser caching
 # --------------------------------------------------------------------------
@@ -52,6 +59,8 @@ ErrorDocument 404 /404.html
   ExpiresByType image/webp "access plus 7 days"
   ExpiresByType image/png "access plus 7 days"
   ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/avif "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 7 days"
   ExpiresByType image/x-icon "access plus 30 days"
 </IfModule>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — testimonials-scroll.js
+   AGS Fin Corps — testimonials-scroll.js
    Pinned, scroll-scrubbed client-words wall for the homepage.
    Desktop (>= 961px, no reduced motion): GSAP ScrollTrigger pins the stage;
    the full review wall and centred heading are visible from arrival, then

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AGS Fin Corp — contact.js
+   AGS Fin Corps — contact.js
    Accessible client-side validation for the contact form.
 
    This form intentionally does not post to a third-party service.
@@ -73,7 +73,7 @@
         : "Please enter a valid email address.";
     },
     phone: function (value) {
-      if (!value.trim()) return "";
+      if (!value.trim()) return "Please enter your phone number.";
       return /^[+()\d\s.-]{7,20}$/.test(value.trim())
         ? ""
         : "Please enter a valid phone number.";
@@ -190,7 +190,7 @@
       "",
       messageValue,
       "",
-      "Submitted from the AGS Fin Corp website."
+      "Submitted from the AGS Fin Corps website."
     ].join("\n");
 
     var mailto =
